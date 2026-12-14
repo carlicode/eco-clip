@@ -26,6 +26,7 @@ export interface Talk {
   brand: Brand;
   slides: Slide[];
   slideStarts?: Array<{ slideId: string; at: number }>;
+  audioUrl?: string; // si existe, el audio marca el tiempo y los subtítulos lo siguen
   words: Word[];
   cues: Cue[];
   clips: Array<{ id: string; title: string; hook: string; start: number; end: number }>;

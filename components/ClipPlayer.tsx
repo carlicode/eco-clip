@@ -19,6 +19,8 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
   const [playing, setPlaying] = useState(false);
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const hasAudio = Boolean(talk.audioUrl);
 
   useEffect(() => {
     setT(start);
@@ -28,7 +30,16 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
   useEffect(() => {
     if (!playing) return;
     const tick = (now: number) => {
-      if (last.current != null) {
+      if (audio.current && hasAudio) {
+        const at = audio.current.currentTime;
+        if (at >= end) {
+          audio.current.pause();
+          setPlaying(false);
+          setT(end);
+          return;
+        }
+        setT(at);
+      } else if (last.current != null) {
         const dt = (now - last.current) / 1000;
         setT((prev) => {
           const next = prev + dt;
@@ -47,7 +58,20 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
       if (raf.current) cancelAnimationFrame(raf.current);
       last.current = null;
     };
-  }, [playing, end]);
+  }, [playing, end, hasAudio]);
+
+  const toggle = () => {
+    const from = t >= end ? start : t;
+    if (t >= end) setT(start);
+    if (audio.current && hasAudio) {
+      if (playing) audio.current.pause();
+      else {
+        audio.current.currentTime = from;
+        void audio.current.play();
+      }
+    }
+    setPlaying((p) => !p);
+  };
 
   const groups = useMemo(() => captionGroups(talk.words), [talk.words]);
   const group = groups.find((g) => t >= g[0].start - 0.05 && t <= g[g.length - 1].end + 0.35) ?? null;
@@ -69,8 +93,22 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
         aria-label={`Vista previa del clip: ${clip?.title ?? talk.title}`}
       >
         <div className="frame-top" style={{ color: colors.muted }}>
-          {talk.event}
+          <span>{talk.event}</span>
+          <span className="audio-badge" style={{ borderColor: colors.muted }}>
+            {hasAudio ? "🔊 con audio" : "🔇 sin audio · subtítulos reales"}
+          </span>
         </div>
+        {!playing && (
+          <button
+            className="big-play"
+            onClick={toggle}
+            aria-label={t >= end ? "Repetir el clip" : "Reproducir el clip"}
+            style={{ background: colors.accent, color: colors.bg }}
+          >
+            {t >= end ? "↻" : "▶"}
+          </button>
+        )}
+        {hasAudio && <audio ref={audio} src={talk.audioUrl} preload="metadata" />}
         {clip && (
           <div className="hook" style={{ fontFamily: fonts.heading }}>
             {clip.hook}
@@ -99,12 +137,7 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
         </div>
       </div>
       <div className="controls">
-        <button
-          onClick={() => {
-            if (t >= end) setT(start);
-            setPlaying((p) => !p);
-          }}
-        >
+        <button onClick={toggle}>
           {playing ? "Pausa" : t >= end ? "Repetir" : "Reproducir"}
         </button>
         <span className="time">

@@ -37,7 +37,10 @@ h2 { font-family: Georgia, serif; font-size: 1.6rem; margin: 0 0 16px; }
 
 .player { width: 100%; max-width: 340px; margin: 0 auto; }
 .frame { position: relative; aspect-ratio: 9 / 16; padding: 20px 18px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 14px 40px rgba(15, 27, 45, .25); }
-.frame-top { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
+.frame-top { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.audio-badge { text-transform: none; letter-spacing: 0; border: 1px solid; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.big-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; border: 0; font-size: 1.8rem; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 2; }
+.big-play:hover { transform: translate(-50%, -50%) scale(1.06); }
 .hook { font-size: 1.05rem; font-weight: 700; margin-top: 10px; line-height: 1.25; }
 .slide { margin-top: auto; margin-bottom: auto; border: 2px solid; padding: 14px; }
 .slide h3 { margin: 0 0 10px; font-size: 1.2rem; }
