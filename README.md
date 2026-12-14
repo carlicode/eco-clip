@@ -14,6 +14,9 @@ Proyecto para el AWS Amplify Competition · categoría **#personal-expression** 
 
 ## Demo
 
+En vivo: https://preview-p5ay--eco-clip.amplify.app (entorno `preview` de Amplify Gen 3, us-east-1).
+
+
 - Página principal: vista previa en el navegador de la charla semilla, sin login.
 - `/t/charla-demo`: mini-sitio público.
 - `/costs`: costo por charla. `/health` y `/api/health`: estado.
