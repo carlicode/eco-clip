@@ -1,0 +1,1439 @@
+{
+ "slug": "charla-agentcore",
+ "title": "Cómo construir un agente que consume cualquier API",
+ "speaker": "Matías Santoro y Mateo Fernández",
+ "event": "AWS AI User Group Argentina · Meetup #2",
+ "brand": {
+  "name": "AWS AI User Group Argentina",
+  "colors": {
+   "bg": "#0b1320",
+   "fg": "#e7e4df",
+   "accent": "#fc9c0c",
+   "muted": "#61696f"
+  },
+  "accent2": "#549ccc",
+  "fonts": {
+   "heading": "'Segoe UI', system-ui, -apple-system, sans-serif",
+   "body": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "radius": 10
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "title": "Cómo construir un agente que consume cualquier API",
+   "bullets": [
+    {
+     "slideId": "s1",
+     "bulletId": "b1",
+     "text": "Amazon Bedrock AgentCore"
+    },
+    {
+     "slideId": "s1",
+     "bulletId": "b2",
+     "text": "Harness + Gateway + Identity"
+    },
+    {
+     "slideId": "s1",
+     "bulletId": "b3",
+     "text": "¿Cuándo vale la pena un agente?"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Un pedido, varias APIs",
+   "bullets": [
+    {
+     "slideId": "s3",
+     "bulletId": "b4",
+     "text": "Un agente de viajes como caso de prueba"
+    },
+    {
+     "slideId": "s3",
+     "bulletId": "b5",
+     "text": "Pedido en lenguaje natural"
+    },
+    {
+     "slideId": "s3",
+     "bulletId": "b6",
+     "text": "APIs externas de vuelos y hoteles"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "La integración tradicional",
+   "bullets": [
+    {
+     "slideId": "s4",
+     "bulletId": "b7",
+     "text": "Cada API nueva se vuelve un proyecto de integración"
+    }
+   ]
+  }
+ ],
+ "slideStarts": [
+  {
+   "slideId": "s1",
+   "at": 0
+  },
+  {
+   "slideId": "s3",
+   "at": 66.54
+  },
+  {
+   "slideId": "s4",
+   "at": 101.819
+  }
+ ],
+ "words": [
+  {
+   "text": "Bueno,",
+   "start": 27.129,
+   "end": 27.329
+  },
+  {
+   "text": "como",
+   "start": 27.43,
+   "end": 27.889
+  },
+  {
+   "text": "ya",
+   "start": 27.889,
+   "end": 28.09
+  },
+  {
+   "text": "dijo",
+   "start": 28.09,
+   "end": 28.329
+  },
+  {
+   "text": "Facu",
+   "start": 28.329,
+   "end": 28.69
+  },
+  {
+   "text": "y",
+   "start": 28.69,
+   "end": 28.729
+  },
+  {
+   "text": "nos",
+   "start": 28.729,
+   "end": 28.93
+  },
+  {
+   "text": "introdujo,",
+   "start": 28.93,
+   "end": 29.52
+  },
+  {
+   "text": "lo",
+   "start": 29.53,
+   "end": 29.69
+  },
+  {
+   "text": "que",
+   "start": 29.69,
+   "end": 29.77
+  },
+  {
+   "text": "vamos",
+   "start": 29.77,
+   "end": 29.969
+  },
+  {
+   "text": "a",
+   "start": 29.969,
+   "end": 30.09
+  },
+  {
+   "text": "estar",
+   "start": 30.09,
+   "end": 30.25
+  },
+  {
+   "text": "contando",
+   "start": 30.25,
+   "end": 30.729
+  },
+  {
+   "text": "en",
+   "start": 30.729,
+   "end": 31.01
+  },
+  {
+   "text": "esta",
+   "start": 31.01,
+   "end": 31.17
+  },
+  {
+   "text": "charla",
+   "start": 31.17,
+   "end": 31.409
+  },
+  {
+   "text": "es",
+   "start": 31.409,
+   "end": 31.53
+  },
+  {
+   "text": "cómo",
+   "start": 31.53,
+   "end": 31.77
+  },
+  {
+   "text": "construir",
+   "start": 31.77,
+   "end": 32.169
+  },
+  {
+   "text": "un",
+   "start": 32.169,
+   "end": 32.33
+  },
+  {
+   "text": "agente",
+   "start": 32.33,
+   "end": 32.72
+  },
+  {
+   "text": "que",
+   "start": 32.72,
+   "end": 32.97
+  },
+  {
+   "text": "consuma",
+   "start": 32.97,
+   "end": 33.569
+  },
+  {
+   "text": "cualquier",
+   "start": 33.569,
+   "end": 33.959
+  },
+  {
+   "text": "API",
+   "start": 33.959,
+   "end": 34.34
+  },
+  {
+   "text": "utilizando",
+   "start": 34.34,
+   "end": 35.24
+  },
+  {
+   "text": "Amazon,",
+   "start": 35.65,
+   "end": 36.139
+  },
+  {
+   "text": "Bedrock,",
+   "start": 36.159,
+   "end": 36.529
+  },
+  {
+   "text": "AgentCore",
+   "start": 36.569,
+   "end": 37.13
+  },
+  {
+   "text": "en",
+   "start": 37.13,
+   "end": 37.25
+  },
+  {
+   "text": "particular",
+   "start": 37.25,
+   "end": 37.729
+  },
+  {
+   "text": "Harness,",
+   "start": 37.729,
+   "end": 38.099
+  },
+  {
+   "text": "Gateway",
+   "start": 38.13,
+   "end": 38.68
+  },
+  {
+   "text": "y",
+   "start": 38.77,
+   "end": 38.889
+  },
+  {
+   "text": "Identity,",
+   "start": 38.889,
+   "end": 39.669
+  },
+  {
+   "text": "y",
+   "start": 39.81,
+   "end": 39.97
+  },
+  {
+   "text": "me",
+   "start": 39.97,
+   "end": 40.09
+  },
+  {
+   "text": "gusta",
+   "start": 40.09,
+   "end": 40.369
+  },
+  {
+   "text": "tomar",
+   "start": 40.369,
+   "end": 40.61
+  },
+  {
+   "text": "lo",
+   "start": 40.61,
+   "end": 40.729
+  },
+  {
+   "text": "que",
+   "start": 40.729,
+   "end": 40.889
+  },
+  {
+   "text": "dijo",
+   "start": 40.889,
+   "end": 41.279
+  },
+  {
+   "text": "Celo",
+   "start": 41.279,
+   "end": 41.88
+  },
+  {
+   "text": "al",
+   "start": 41.88,
+   "end": 42.049
+  },
+  {
+   "text": "final",
+   "start": 42.049,
+   "end": 42.33
+  },
+  {
+   "text": "de",
+   "start": 42.33,
+   "end": 42.45
+  },
+  {
+   "text": "su",
+   "start": 42.45,
+   "end": 42.61
+  },
+  {
+   "text": "charla",
+   "start": 42.61,
+   "end": 43.009
+  },
+  {
+   "text": "de",
+   "start": 43.009,
+   "end": 43.209
+  },
+  {
+   "text": "que",
+   "start": 43.209,
+   "end": 43.369
+  },
+  {
+   "text": "piensen",
+   "start": 43.369,
+   "end": 43.84
+  },
+  {
+   "text": "en",
+   "start": 43.84,
+   "end": 43.849
+  },
+  {
+   "text": "cuándo",
+   "start": 43.849,
+   "end": 44.169
+  },
+  {
+   "text": "vale",
+   "start": 44.169,
+   "end": 44.409
+  },
+  {
+   "text": "la",
+   "start": 44.409,
+   "end": 44.49
+  },
+  {
+   "text": "pena",
+   "start": 44.49,
+   "end": 44.729
+  },
+  {
+   "text": "ser",
+   "start": 44.729,
+   "end": 44.889
+  },
+  {
+   "text": "un",
+   "start": 44.889,
+   "end": 45.009
+  },
+  {
+   "text": "agente.",
+   "start": 45.009,
+   "end": 45.45
+  },
+  {
+   "text": "Acá",
+   "start": 45.93,
+   "end": 46.209
+  },
+  {
+   "text": "nosotros",
+   "start": 46.209,
+   "end": 46.49
+  },
+  {
+   "text": "le",
+   "start": 46.49,
+   "end": 46.569
+  },
+  {
+   "text": "vamos",
+   "start": 46.569,
+   "end": 46.77
+  },
+  {
+   "text": "a",
+   "start": 46.77,
+   "end": 46.869
+  },
+  {
+   "text": "presentar",
+   "start": 46.869,
+   "end": 47.49
+  },
+  {
+   "text": "un",
+   "start": 47.49,
+   "end": 47.729
+  },
+  {
+   "text": "agente",
+   "start": 47.729,
+   "end": 48.049
+  },
+  {
+   "text": "que",
+   "start": 48.049,
+   "end": 48.13
+  },
+  {
+   "text": "hicimos",
+   "start": 48.13,
+   "end": 48.49
+  },
+  {
+   "text": "como",
+   "start": 48.49,
+   "end": 48.689
+  },
+  {
+   "text": "caso",
+   "start": 48.689,
+   "end": 49.009
+  },
+  {
+   "text": "de",
+   "start": 49.009,
+   "end": 49.13
+  },
+  {
+   "text": "uso,",
+   "start": 49.13,
+   "end": 49.59
+  },
+  {
+   "text": "pero",
+   "start": 50.81,
+   "end": 50.819
+  },
+  {
+   "text": "para",
+   "start": 50.819,
+   "end": 51.049
+  },
+  {
+   "text": "que",
+   "start": 51.049,
+   "end": 51.209
+  },
+  {
+   "text": "se",
+   "start": 51.209,
+   "end": 51.33
+  },
+  {
+   "text": "lo",
+   "start": 51.33,
+   "end": 51.49
+  },
+  {
+   "text": "lleven",
+   "start": 51.49,
+   "end": 51.81
+  },
+  {
+   "text": "y",
+   "start": 51.81,
+   "end": 51.909
+  },
+  {
+   "text": "piensen",
+   "start": 51.909,
+   "end": 52.409
+  },
+  {
+   "text": "vale",
+   "start": 52.409,
+   "end": 52.65
+  },
+  {
+   "text": "la",
+   "start": 52.65,
+   "end": 52.77
+  },
+  {
+   "text": "pena",
+   "start": 52.77,
+   "end": 53.049
+  },
+  {
+   "text": "también",
+   "start": 53.049,
+   "end": 53.529
+  },
+  {
+   "text": "hacerlo",
+   "start": 53.529,
+   "end": 53.77
+  },
+  {
+   "text": "o",
+   "start": 53.77,
+   "end": 53.849
+  },
+  {
+   "text": "no,",
+   "start": 53.849,
+   "end": 54.09
+  },
+  {
+   "text": "esto",
+   "start": 54.169,
+   "end": 54.33
+  },
+  {
+   "text": "fue",
+   "start": 54.33,
+   "end": 54.45
+  },
+  {
+   "text": "una",
+   "start": 54.45,
+   "end": 54.569
+  },
+  {
+   "text": "herramienta",
+   "start": 54.569,
+   "end": 55.009
+  },
+  {
+   "text": "también",
+   "start": 55.009,
+   "end": 55.25
+  },
+  {
+   "text": "educativa",
+   "start": 55.25,
+   "end": 55.77
+  },
+  {
+   "text": "que",
+   "start": 55.77,
+   "end": 56.009
+  },
+  {
+   "text": "utilizamos,",
+   "start": 56.009,
+   "end": 56.72
+  },
+  {
+   "text": "puedes",
+   "start": 56.97,
+   "end": 57.169
+  },
+  {
+   "text": "pasar",
+   "start": 57.169,
+   "end": 57.369
+  },
+  {
+   "text": "a",
+   "start": 57.369,
+   "end": 57.409
+  },
+  {
+   "text": "la",
+   "start": 57.409,
+   "end": 57.49
+  },
+  {
+   "text": "siguiente",
+   "start": 57.49,
+   "end": 57.689
+  },
+  {
+   "text": "diapositiva.",
+   "start": 57.689,
+   "end": 58.209
+  },
+  {
+   "text": "Paso",
+   "start": 63.459,
+   "end": 63.709
+  },
+  {
+   "text": "una",
+   "start": 63.709,
+   "end": 63.72
+  },
+  {
+   "text": "una",
+   "start": 63.74,
+   "end": 64.18
+  },
+  {
+   "text": "más.",
+   "start": 64.18,
+   "end": 64.33
+  },
+  {
+   "text": "Sí,",
+   "start": 65.309,
+   "end": 65.37
+  },
+  {
+   "text": "pasa",
+   "start": 65.75,
+   "end": 66.069
+  },
+  {
+   "text": "una",
+   "start": 66.069,
+   "end": 66.269
+  },
+  {
+   "text": "más,",
+   "start": 66.269,
+   "end": 66.54
+  },
+  {
+   "text": "perfecto,",
+   "start": 66.55,
+   "end": 67.33
+  },
+  {
+   "text": "bueno,",
+   "start": 68.919,
+   "end": 69.23
+  },
+  {
+   "text": "básicamente",
+   "start": 69.47,
+   "end": 70.239
+  },
+  {
+   "text": "lo",
+   "start": 70.239,
+   "end": 70.25
+  },
+  {
+   "text": "que",
+   "start": 70.25,
+   "end": 70.589
+  },
+  {
+   "text": "nosotros",
+   "start": 70.589,
+   "end": 71.029
+  },
+  {
+   "text": "construimos",
+   "start": 71.029,
+   "end": 71.75
+  },
+  {
+   "text": "para",
+   "start": 71.75,
+   "end": 71.989
+  },
+  {
+   "text": "hacer",
+   "start": 71.989,
+   "end": 72.269
+  },
+  {
+   "text": "esta",
+   "start": 72.269,
+   "end": 72.389
+  },
+  {
+   "text": "prueba",
+   "start": 72.389,
+   "end": 72.79
+  },
+  {
+   "text": "de",
+   "start": 72.79,
+   "end": 72.87
+  },
+  {
+   "text": "cómo",
+   "start": 72.87,
+   "end": 73.15
+  },
+  {
+   "text": "funciona",
+   "start": 73.15,
+   "end": 73.86
+  },
+  {
+   "text": "AgentCore",
+   "start": 74,
+   "end": 74.589
+  },
+  {
+   "text": "y",
+   "start": 74.589,
+   "end": 74.669
+  },
+  {
+   "text": "los",
+   "start": 74.669,
+   "end": 74.87
+  },
+  {
+   "text": "diferentes",
+   "start": 74.87,
+   "end": 75.19
+  },
+  {
+   "text": "servicios",
+   "start": 75.19,
+   "end": 75.589
+  },
+  {
+   "text": "fue",
+   "start": 75.589,
+   "end": 75.79
+  },
+  {
+   "text": "un",
+   "start": 75.79,
+   "end": 75.98
+  },
+  {
+   "text": "agente,",
+   "start": 75.98,
+   "end": 76.669
+  },
+  {
+   "text": "agente",
+   "start": 76.68,
+   "end": 77.15
+  },
+  {
+   "text": "de",
+   "start": 77.15,
+   "end": 77.269
+  },
+  {
+   "text": "viajes,",
+   "start": 77.269,
+   "end": 77.819
+  },
+  {
+   "text": "básicamente",
+   "start": 78.19,
+   "end": 78.91
+  },
+  {
+   "text": "lo",
+   "start": 78.91,
+   "end": 79.069
+  },
+  {
+   "text": "que",
+   "start": 79.069,
+   "end": 79.19
+  },
+  {
+   "text": "hace",
+   "start": 79.19,
+   "end": 79.699
+  },
+  {
+   "text": "es",
+   "start": 79.699,
+   "end": 80.47
+  },
+  {
+   "text": "recibir",
+   "start": 80.47,
+   "end": 80.989
+  },
+  {
+   "text": "un",
+   "start": 80.989,
+   "end": 81.099
+  },
+  {
+   "text": "mensaje",
+   "start": 81.099,
+   "end": 81.459
+  },
+  {
+   "text": "en",
+   "start": 81.459,
+   "end": 81.51
+  },
+  {
+   "text": "lenguaje",
+   "start": 81.51,
+   "end": 81.91
+  },
+  {
+   "text": "natural",
+   "start": 81.91,
+   "end": 82.389
+  },
+  {
+   "text": "de",
+   "start": 82.389,
+   "end": 82.51
+  },
+  {
+   "text": "un",
+   "start": 82.51,
+   "end": 82.589
+  },
+  {
+   "text": "usuario",
+   "start": 82.589,
+   "end": 83.029
+  },
+  {
+   "text": "que",
+   "start": 83.029,
+   "end": 83.15
+  },
+  {
+   "text": "quiera",
+   "start": 83.15,
+   "end": 83.43
+  },
+  {
+   "text": "planear",
+   "start": 83.43,
+   "end": 83.87
+  },
+  {
+   "text": "un",
+   "start": 83.87,
+   "end": 83.989
+  },
+  {
+   "text": "viaje",
+   "start": 83.989,
+   "end": 84.5
+  },
+  {
+   "text": "y",
+   "start": 84.83,
+   "end": 85.029
+  },
+  {
+   "text": "el",
+   "start": 85.029,
+   "end": 85.19
+  },
+  {
+   "text": "agente",
+   "start": 85.19,
+   "end": 85.75
+  },
+  {
+   "text": "resuelve",
+   "start": 85.75,
+   "end": 86.629
+  },
+  {
+   "text": "su",
+   "start": 86.629,
+   "end": 86.809
+  },
+  {
+   "text": "consulta.",
+   "start": 86.809,
+   "end": 87.529
+  },
+  {
+   "text": "Haciendo",
+   "start": 88.08,
+   "end": 88.559
+  },
+  {
+   "text": "un",
+   "start": 88.559,
+   "end": 88.68
+  },
+  {
+   "text": "intercambio",
+   "start": 88.68,
+   "end": 89.309
+  },
+  {
+   "text": "con",
+   "start": 89.309,
+   "end": 89.519
+  },
+  {
+   "text": "servicios",
+   "start": 89.519,
+   "end": 90.519
+  },
+  {
+   "text": "externos",
+   "start": 90.519,
+   "end": 91.349
+  },
+  {
+   "text": "a",
+   "start": 91.349,
+   "end": 91.519
+  },
+  {
+   "text": "los",
+   "start": 91.519,
+   "end": 91.639
+  },
+  {
+   "text": "cuales",
+   "start": 91.639,
+   "end": 91.919
+  },
+  {
+   "text": "puede",
+   "start": 91.919,
+   "end": 92.199
+  },
+  {
+   "text": "acceder",
+   "start": 92.199,
+   "end": 92.519
+  },
+  {
+   "text": "con",
+   "start": 92.519,
+   "end": 92.65
+  },
+  {
+   "text": "una",
+   "start": 92.65,
+   "end": 92.8
+  },
+  {
+   "text": "API.",
+   "start": 92.8,
+   "end": 93.08
+  },
+  {
+   "text": "Luego",
+   "start": 93.319,
+   "end": 93.599
+  },
+  {
+   "text": "en",
+   "start": 93.599,
+   "end": 93.68
+  },
+  {
+   "text": "la",
+   "start": 93.68,
+   "end": 93.76
+  },
+  {
+   "text": "demo",
+   "start": 93.76,
+   "end": 94.04
+  },
+  {
+   "text": "vamos",
+   "start": 94.04,
+   "end": 94.319
+  },
+  {
+   "text": "a",
+   "start": 94.319,
+   "end": 94.48
+  },
+  {
+   "text": "ver",
+   "start": 94.48,
+   "end": 94.79
+  },
+  {
+   "text": "específicamente",
+   "start": 95.12,
+   "end": 96.08
+  },
+  {
+   "text": "cómo",
+   "start": 96.08,
+   "end": 96.519
+  },
+  {
+   "text": "fuimos",
+   "start": 96.519,
+   "end": 96.879
+  },
+  {
+   "text": "construyendo",
+   "start": 96.879,
+   "end": 97.43
+  },
+  {
+   "text": "y",
+   "start": 97.43,
+   "end": 97.519
+  },
+  {
+   "text": "lo",
+   "start": 97.519,
+   "end": 97.68
+  },
+  {
+   "text": "fácil",
+   "start": 97.68,
+   "end": 98
+  },
+  {
+   "text": "que",
+   "start": 98,
+   "end": 98.04
+  },
+  {
+   "text": "es",
+   "start": 98.04,
+   "end": 98.199
+  },
+  {
+   "text": "agregar",
+   "start": 98.199,
+   "end": 98.48
+  },
+  {
+   "text": "una",
+   "start": 98.48,
+   "end": 98.599
+  },
+  {
+   "text": "nueva",
+   "start": 98.599,
+   "end": 98.8
+  },
+  {
+   "text": "API,",
+   "start": 98.8,
+   "end": 99.12
+  },
+  {
+   "text": "pero",
+   "start": 99.519,
+   "end": 99.8
+  },
+  {
+   "text": "podemos",
+   "start": 99.8,
+   "end": 100.08
+  },
+  {
+   "text": "pasar",
+   "start": 100.08,
+   "end": 100.279
+  },
+  {
+   "text": "a",
+   "start": 100.279,
+   "end": 100.319
+  },
+  {
+   "text": "la",
+   "start": 100.319,
+   "end": 100.44
+  },
+  {
+   "text": "siguiente",
+   "start": 100.44,
+   "end": 100.919
+  },
+  {
+   "text": "diapositiva",
+   "start": 100.919,
+   "end": 101.819
+  },
+  {
+   "text": "y",
+   "start": 102.4,
+   "end": 102.55
+  },
+  {
+   "text": "les",
+   "start": 102.559,
+   "end": 102.68
+  },
+  {
+   "text": "quiero",
+   "start": 102.68,
+   "end": 102.879
+  },
+  {
+   "text": "comentar",
+   "start": 102.879,
+   "end": 103.26
+  },
+  {
+   "text": "un",
+   "start": 103.26,
+   "end": 103.36
+  },
+  {
+   "text": "poco",
+   "start": 103.36,
+   "end": 103.599
+  },
+  {
+   "text": "sobre",
+   "start": 103.599,
+   "end": 103.879
+  },
+  {
+   "text": "lo",
+   "start": 103.879,
+   "end": 104.04
+  },
+  {
+   "text": "que",
+   "start": 104.04,
+   "end": 104.199
+  },
+  {
+   "text": "es",
+   "start": 104.199,
+   "end": 104.51
+  },
+  {
+   "text": "la",
+   "start": 104.879,
+   "end": 105.16
+  },
+  {
+   "text": "integración",
+   "start": 105.16,
+   "end": 105.76
+  },
+  {
+   "text": "tradicional",
+   "start": 105.76,
+   "end": 106.72
+  },
+  {
+   "text": "en",
+   "start": 106.72,
+   "end": 107.04
+  },
+  {
+   "text": "este",
+   "start": 107.04,
+   "end": 107.16
+  },
+  {
+   "text": "tipo",
+   "start": 107.16,
+   "end": 107.36
+  },
+  {
+   "text": "de",
+   "start": 107.36,
+   "end": 107.44
+  },
+  {
+   "text": "cosas",
+   "start": 107.44,
+   "end": 107.72
+  },
+  {
+   "text": "y",
+   "start": 107.72,
+   "end": 107.839
+  },
+  {
+   "text": "su",
+   "start": 107.839,
+   "end": 108.08
+  },
+  {
+   "text": "diferencia",
+   "start": 108.08,
+   "end": 108.709
+  },
+  {
+   "text": "que",
+   "start": 108.709,
+   "end": 109
+  },
+  {
+   "text": "vamos",
+   "start": 109,
+   "end": 109.239
+  },
+  {
+   "text": "a",
+   "start": 109.239,
+   "end": 109.4
+  },
+  {
+   "text": "ver.",
+   "start": 109.4,
+   "end": 109.72
+  },
+  {
+   "text": "Con",
+   "start": 110.589,
+   "end": 110.79
+  },
+  {
+   "text": "las",
+   "start": 110.79,
+   "end": 110.87
+  },
+  {
+   "text": "facilidades",
+   "start": 110.87,
+   "end": 111.43
+  },
+  {
+   "text": "que",
+   "start": 111.43,
+   "end": 111.55
+  },
+  {
+   "text": "nos",
+   "start": 111.55,
+   "end": 111.669
+  },
+  {
+   "text": "brinda",
+   "start": 111.669,
+   "end": 111.989
+  },
+  {
+   "text": "AWS.",
+   "start": 111.989,
+   "end": 112.709
+  },
+  {
+   "text": "Bueno,",
+   "start": 113.029,
+   "end": 113.23
+  },
+  {
+   "text": "justamente",
+   "start": 113.309,
+   "end": 113.989
+  },
+  {
+   "text": "en",
+   "start": 113.989,
+   "end": 114.83
+  },
+  {
+   "text": "una",
+   "start": 114.83,
+   "end": 115.309
+  },
+  {
+   "text": "integración",
+   "start": 115.309,
+   "end": 115.79
+  },
+  {
+   "text": "tradicional,",
+   "start": 115.79,
+   "end": 116.419
+  },
+  {
+   "text": "nosotros",
+   "start": 116.51,
+   "end": 116.91
+  },
+  {
+   "text": "tenemos",
+   "start": 116.91,
+   "end": 117.15
+  },
+  {
+   "text": "que",
+   "start": 117.15,
+   "end": 117.269
+  },
+  {
+   "text": "pasar",
+   "start": 117.269,
+   "end": 117.629
+  },
+  {
+   "text": "por",
+   "start": 117.629,
+   "end": 117.76
+  },
+  {
+   "text": "un",
+   "start": 117.76,
+   "end": 117.87
+  },
+  {
+   "text": "overhead",
+   "start": 117.87,
+   "end": 118.47
+  },
+  {
+   "text": "técnico.",
+   "start": 118.83,
+   "end": 119.43
+  }
+ ],
+ "cues": [
+  {
+   "slideId": "s1",
+   "bulletId": "b1",
+   "text": "Amazon Bedrock AgentCore",
+   "wordIndex": 29,
+   "at": 36.569,
+   "source": "model"
+  },
+  {
+   "slideId": "s1",
+   "bulletId": "b2",
+   "text": "Harness + Gateway + Identity",
+   "wordIndex": 32,
+   "at": 37.729,
+   "source": "model"
+  },
+  {
+   "slideId": "s1",
+   "bulletId": "b3",
+   "text": "¿Cuándo vale la pena un agente?",
+   "wordIndex": 53,
+   "at": 43.849,
+   "source": "model"
+  },
+  {
+   "slideId": "s3",
+   "bulletId": "b4",
+   "text": "Un agente de viajes como caso de prueba",
+   "wordIndex": 132,
+   "at": 75.98,
+   "source": "model"
+  },
+  {
+   "slideId": "s3",
+   "bulletId": "b5",
+   "text": "Pedido en lenguaje natural",
+   "wordIndex": 141,
+   "at": 80.47,
+   "source": "model"
+  },
+  {
+   "slideId": "s3",
+   "bulletId": "b6",
+   "text": "APIs externas de vuelos y hoteles",
+   "wordIndex": 165,
+   "at": 89.519,
+   "source": "model"
+  },
+  {
+   "slideId": "s4",
+   "bulletId": "b7",
+   "text": "Cada API nueva se vuelve un proyecto de integración",
+   "wordIndex": 237,
+   "at": 114.83,
+   "source": "model"
+  }
+ ],
+ "clips": [
+  {
+   "id": "c1",
+   "title": "Un agente que consume cualquier API",
+   "hook": "¿Cuándo vale la pena construir un agente?",
+   "start": 27.129,
+   "end": 66.54
+  },
+  {
+   "id": "c2",
+   "title": "El agente de viajes",
+   "hook": "Un pedido en lenguaje natural, varias APIs",
+   "start": 66.54,
+   "end": 101.819
+  },
+  {
+   "id": "c3",
+   "title": "El costo de integrar",
+   "hook": "Cada API nueva, un proyecto de integración",
+   "start": 101.819,
+   "end": 119.93
+  }
+ ],
+ "carousel": [
+  "Cómo construir un agente que consume cualquier API",
+  "Un pedido, varias APIs",
+  "La integración tradicional: un proyecto por API",
+  "AgentCore Harness: la configuración reemplaza la orquestación",
+  "AgentCore Gateway: tus APIs REST como tools MCP",
+  "AgentCore Identity: llamadas en nombre del usuario",
+  "Cualquier API puede volverse una capacidad del agente"
+ ],
+ "meta": {
+  "source": "Muestra de 2 min desde el minuto 53:00 del video del Meetup #2. Sin audio publicado: solo texto y tiempos.",
+  "transcribe": {
+   "language": "es-US",
+   "vocabulary": "eco-clip-agentcore-es",
+   "corrections": 3
+  },
+  "slidesync": {
+   "model": "us.amazon.nova-2-lite-v1:0",
+   "latencyMs": 1497,
+   "inputTokens": 1383,
+   "outputTokens": 240,
+   "validationErrors": [],
+   "source": "model"
+  },
+  "builtAt": "2026-12-14T19:45:47.555Z"
+ }
+}

@@ -3,6 +3,7 @@
 // En producción este JSON se lee desde S3 con la misma forma.
 
 import { resolveCues, type Bullet, type Proposal, type Word, type Cue } from "./slidesync";
+import agentcore from "../data/charla-agentcore.json";
 
 export interface Brand {
   name: string;
@@ -24,10 +25,24 @@ export interface Talk {
   event: string;
   brand: Brand;
   slides: Slide[];
+  slideStarts?: Array<{ slideId: string; at: number }>;
   words: Word[];
   cues: Cue[];
   clips: Array<{ id: string; title: string; hook: string; start: number; end: number }>;
   carousel: string[];
+  meta?: {
+    source: string;
+    transcribe: { language: string; vocabulary: string; corrections: number };
+    slidesync: {
+      model: string;
+      latencyMs: number;
+      inputTokens: number;
+      outputTokens: number;
+      validationErrors: string[];
+      source: string;
+    };
+    builtAt: string;
+  };
 }
 
 const brand: Brand = {
@@ -137,6 +152,12 @@ export const DEMO_TALK: Talk = {
   ],
 };
 
+// Charla real: transcripción de Amazon Transcribe + slide-sync propuesto por Bedrock
+// y validado por el código. Se genera con scripts/build-demo-talk.ts.
+export const AGENTCORE_TALK = agentcore as unknown as Talk;
+
+export const TALKS: Talk[] = [AGENTCORE_TALK, DEMO_TALK];
+
 export function getTalk(slug: string): Talk | null {
-  return slug === DEMO_TALK.slug ? DEMO_TALK : null;
+  return TALKS.find((t) => t.slug === slug) ?? null;
 }

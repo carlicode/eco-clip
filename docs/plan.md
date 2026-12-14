@@ -42,3 +42,39 @@ Candidatos: Nova 2 Lite, Ergo 1.0 y Claude Haiku 5.5 (más Sonnet 5.5 si se habi
 Gana el que mejor salga en el total. Si gana Ergo, que solo lee texto, las slides que son imagen se mandan a Nova 2 Lite.
 
 Datos verificados con `aws bedrock get-foundation-model` el 14-12: Nova 2 Lite acepta texto, imagen y video; Claude Haiku 5.5, Sonnet 5.5 y GPT-5.5 aceptan texto e imagen; Ergo solo texto. Precios en us-east-1 por millón de tokens: Nova 2 Lite 0,33 / 2,75; Ergo 1,10 / 3,30; Haiku 5.5 0,10 / 0,50 (tarifa de Anthropic, confirmar en Bedrock).
+
+## Hallazgo: marca desde slides que son imágenes (14-12)
+
+Probado con la charla 1 (AWS AI User Group Argentina, AgentCore, 13 slides). El PDF no trae texto ni colores vectoriales: cada página es una imagen con una capa de OCR invisible (fuente `Glyphless`). Leer el PDF como vectores (`scripts/extract_brand.py`) no sirve para estos casos: da colores por defecto y el texto del OCR viene aproximado.
+
+Lo que sí funcionó, sobre los píxeles de cada página:
+
+| Token | Valor | Cómo |
+| --- | --- | --- |
+| bg | `#0b1320` | Color dominante tras reducir a 12 colores |
+| fg | `#e7e4df` | Dominante claro |
+| accent | `#fc9c0c` | Conteo de píxeles saturados (el texto fino se pierde al reducir colores) |
+| accent2 | `#549ccc` | Ídem |
+| muted | `#61696f` | Dominante intermedio |
+
+Las fuentes no se pueden leer de una imagen. Opciones: pedirle a un modelo con visión (Nova 2 Lite o Haiku 5.5, no Ergo) que clasifique el estilo y elegir la más parecida de una lista curada, o dejar que la speaker la elija. Esto suma un caso de prueba a la comparación de modelos.
+
+Consecuencia para el producto: el pipeline de marca necesita las dos rutas (vectores si existen, píxeles si no), y el slide-sync no puede depender del texto del PDF: conviene que el modelo con visión lea los bullets de la imagen de la slide.
+
+## Prueba 6: Transcribe con la charla 1 (14-12)
+
+Muestra de 2 min (minuto 53:00 del video del Meetup #2 de AWS AI Argentina), `es-US`, separación de 2 hablantes, bucket privado en us-east-1. Terminó en 37 s y costó unos 0,01 USD.
+
+| Resultado | Valor |
+| --- | --- |
+| Palabras | 297 (149 por minuto) |
+| Confianza media | 0,883; 31 palabras bajo 0,6 |
+| Hablantes | 2 detectados (spk_1 habla 76 s, spk_0 16 s) |
+| Parser y subtítulos del repo | Funcionan con la salida real: 82 grupos de 1 a 4 palabras |
+
+Hallazgos:
+
+- **Los términos técnicos salen mal:** "AgentCore" → "Asian" / "Ascord", "API" → "a". Arreglo: armar un vocabulario personalizado de Transcribe con las palabras de las propias slides (AgentCore, Harness, Gateway, Identity, MCP, API, Bedrock). Otra función que sale de las slides.
+- **Los cambios de slide se dicen en voz alta:** "pasar a la siguiente diapositiva" a los 57,7 s y 100,9 s, y "pasa una más" a los 66,3 s. Son anclas gratis para el slide-sync: marcan los bordes de cada slide antes de pedirle nada al modelo.
+- **Los primeros 25 s son la transición del meetup** ("podemos arrancar" a los 25,6 s). Hay que recortar el inicio, o dejar que el modelo elija dónde empieza la charla.
+- **La descarga trajo 40:45 en vez de ~50 min:** hay un paquete dañado al final. Confirmar con la transcripción completa dónde termina la charla.

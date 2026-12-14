@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Eco<span>·</span>clip
           </Link>
           <nav>
-            <Link href="/t/charla-demo">Mini-sitio demo</Link>
+            <Link href="/t/charla-agentcore">Mini-sitio demo</Link>
             <Link href="/costs">Costos</Link>
             <Link href="/health">Estado</Link>
           </nav>

@@ -12,7 +12,7 @@ import type { Talk } from "@/lib/demo";
  */
 export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: string }) {
   const clip = talk.clips.find((c) => c.id === clipId) ?? null;
-  const start = clip?.start ?? 0;
+  const start = clip?.start ?? talk.words[0].start;
   const end = clip?.end ?? talk.words[talk.words.length - 1].end + 0.6;
 
   const [t, setT] = useState(start);
@@ -53,7 +53,8 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
   const group = groups.find((g) => t >= g[0].start - 0.05 && t <= g[g.length - 1].end + 0.35) ?? null;
 
   const shown = talk.cues.filter((c) => c.at <= t);
-  const currentSlideId = shown.length ? shown[shown.length - 1].slideId : talk.slides[0].id;
+  const bySpoken = talk.slideStarts?.filter((s) => s.at <= t + 0.05).pop()?.slideId;
+  const currentSlideId = bySpoken ?? (shown.length ? shown[shown.length - 1].slideId : talk.slides[0].id);
   const slide = talk.slides.find((s) => s.id === currentSlideId) ?? talk.slides[0];
   const visible = new Set(shown.map((c) => c.bulletId));
 

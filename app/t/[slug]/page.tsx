@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ClipPlayer from "@/components/ClipPlayer";
-import { getTalk } from "@/lib/demo";
+import { getTalk, TALKS } from "@/lib/demo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export function generateStaticParams() {
-  return [{ slug: "charla-demo" }];
+  return TALKS.map((t) => ({ slug: t.slug }));
 }
 
 export default async function MiniSite({ params }: Props) {
