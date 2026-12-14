@@ -19,8 +19,10 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
   const [playing, setPlaying] = useState(false);
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const hasAudio = Boolean(talk.audioUrl);
+  // Si hay video o audio real, el medio marca el tiempo; si no, un reloj simulado.
+  const audio = useRef<HTMLMediaElement | null>(null);
+  const mediaUrl = talk.videoUrl ?? talk.audioUrl;
+  const hasAudio = Boolean(mediaUrl);
 
   useEffect(() => {
     setT(start);
@@ -95,7 +97,7 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
         <div className="frame-top" style={{ color: colors.muted }}>
           <span>{talk.event}</span>
           <span className="audio-badge" style={{ borderColor: colors.muted }}>
-            {hasAudio ? "🔊 con audio" : "🔇 sin audio · subtítulos reales"}
+            {talk.videoUrl ? "🔊 video real" : hasAudio ? "🔊 audio real" : "🔇 sin audio · subtítulos reales"}
           </span>
         </div>
         {!playing && (
@@ -108,7 +110,28 @@ export default function ClipPlayer({ talk, clipId }: { talk: Talk; clipId?: stri
             {t >= end ? "↻" : "▶"}
           </button>
         )}
-        {hasAudio && <audio ref={audio} src={talk.audioUrl} preload="metadata" />}
+        {talk.videoUrl ? (
+          <video
+            ref={(el) => {
+              audio.current = el;
+            }}
+            className="talk-video"
+            src={`${talk.videoUrl}#t=${start}`}
+            preload="metadata"
+            playsInline
+            onClick={toggle}
+          />
+        ) : (
+          hasAudio && (
+            <audio
+              ref={(el) => {
+                audio.current = el;
+              }}
+              src={talk.audioUrl}
+              preload="metadata"
+            />
+          )
+        )}
         {clip && (
           <div className="hook" style={{ fontFamily: fonts.heading }}>
             {clip.hook}

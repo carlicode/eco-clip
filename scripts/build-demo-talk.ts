@@ -4,7 +4,7 @@
 //   + mapa slide-palabra propuesto por Bedrock y validado por lib/slidesync.ts
 //
 // Uso: node scripts/build-demo-talk.ts <transcribe.json> [modelId]
-// No publica audio: solo texto y tiempos.
+// El video (public/media) es el mismo tramo de 2 min; la transcripción calza con él.
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
@@ -134,6 +134,7 @@ const talk = {
     fonts: { heading: "'Segoe UI', system-ui, -apple-system, sans-serif", body: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
     radius: 10,
   },
+  videoUrl: "/media/charla-agentcore-2min.mp4",
   slides,
   slideStarts: [
     { slideId: "s1", at: 0 },
@@ -157,7 +158,7 @@ const talk = {
     "Cualquier API puede volverse una capacidad del agente",
   ],
   meta: {
-    source: "Muestra de 2 min desde el minuto 53:00 del video del Meetup #2. Sin audio publicado: solo texto y tiempos.",
+    source: "Video y transcripción de 2 min desde el minuto 53:00 del Meetup #2 de AWS AI User Group Argentina, publicados con permiso del equipo.",
     transcribe: { language: "es-US", vocabulary: "eco-clip-agentcore-es", corrections: applied },
     slidesync: {
       model: modelId,

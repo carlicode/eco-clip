@@ -26,6 +26,7 @@ export interface Talk {
   brand: Brand;
   slides: Slide[];
   slideStarts?: Array<{ slideId: string; at: number }>;
+  videoUrl?: string; // video original (16:9): se muestra arriba del clip vertical
   audioUrl?: string; // si existe, el audio marca el tiempo y los subtítulos lo siguen
   words: Word[];
   cues: Cue[];

@@ -1420,7 +1420,7 @@
   "Cualquier API puede volverse una capacidad del agente"
  ],
  "meta": {
-  "source": "Muestra de 2 min desde el minuto 53:00 del video del Meetup #2. Sin audio publicado: solo texto y tiempos.",
+  "source": "Video y transcripción de 2 min desde el minuto 53:00 del Meetup #2 de AWS AI User Group Argentina, publicados con permiso del equipo.",
   "transcribe": {
    "language": "es-US",
    "vocabulary": "eco-clip-agentcore-es",
@@ -1435,5 +1435,6 @@
    "source": "model"
   },
   "builtAt": "2026-12-14T19:45:47.555Z"
- }
+ },
+ "videoUrl": "/media/charla-agentcore-2min.mp4"
 }

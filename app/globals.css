@@ -70,3 +70,8 @@ tr.total td { font-weight: 700; }
 .swatches { display: flex; gap: 20px; flex-wrap: wrap; }
 .swatches div { display: flex; align-items: center; gap: 8px; }
 .swatches span { width: 28px; height: 28px; border-radius: 50%; border: 1px solid; }
+.talk-video { width: calc(100% + 36px); margin: 10px -18px 0; aspect-ratio: 16 / 9; object-fit: cover; background: #000; display: block; cursor: pointer; }
+.frame:has(.talk-video) .slide { margin-top: 12px; padding: 10px 12px; }
+.frame:has(.talk-video) .slide h3 { font-size: 1rem; }
+.frame:has(.talk-video) .slide li { font-size: .82rem; margin: 5px 0; }
+.frame:has(.talk-video) .big-play { top: 32%; }
