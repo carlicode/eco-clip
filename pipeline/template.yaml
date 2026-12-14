@@ -1,0 +1,195 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Eco-clip pipeline (us-east-1): un manifiesto en s3://<bucket>/jobs/<talkId>/manifest.json
+  dispara Step Functions -> Transcribe -> Lambda de slide-sync (Bedrock Converse + validador)
+  -> s3://<bucket>/talks/<talkId>.json. Se despliega con pipeline/deploy.sh.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Bucket privado de medios (eco-clip-media-<cuenta>)
+  ModelId:
+    Type: String
+    Default: us.amazon.nova-2-lite-v1:0
+    Description: Perfil de inferencia us. para el slide-sync (provisorio hasta la comparación de S1)
+
+Resources:
+  # ---------- Lambda de slide-sync ----------
+  SlideSyncLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/eco-clip-slidesync
+      RetentionInDays: 14
+
+  SlideSyncRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: slidesync
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub arn:aws:s3:::${BucketName}/jobs/*
+                  - !Sub arn:aws:s3:::${BucketName}/transcripts/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:aws:s3:::${BucketName}/talks/*
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}
+                  # El perfil us. enruta a us-east-1, us-east-2 o us-west-2.
+                  - !Sub
+                    - arn:aws:bedrock:*::foundation-model/${Foundation}
+                    - Foundation: !Select [1, !Split ["us.", !Ref ModelId]]
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt SlideSyncLogGroup.Arn
+
+  SlideSyncFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: eco-clip-slidesync
+      Description: Slide-sync de Eco-clip (Bedrock Converse + validador)
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      Handler: index.handler
+      Code: dist/slidesync
+      MemorySize: 512
+      Timeout: 120
+      Role: !GetAtt SlideSyncRole.Arn
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+      LoggingConfig:
+        LogGroup: !Ref SlideSyncLogGroup
+        LogFormat: JSON
+      Tags:
+        - { Key: project, Value: eco-clip }
+
+  # ---------- State machine ----------
+  StateMachineLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/vendedlogs/states/eco-clip-pipeline
+      RetentionInDays: 14
+
+  StateMachineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: states.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: pipeline
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Transcribe usa los permisos de quien lo llama para leer el audio y escribir el resultado.
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub arn:aws:s3:::${BucketName}/jobs/*
+                  - !Sub arn:aws:s3:::${BucketName}/raw/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub arn:aws:s3:::${BucketName}/transcripts/*
+                  - !Sub arn:aws:s3:::${BucketName}/talks/*
+              - Effect: Allow
+                Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+                Resource: "*"
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource:
+                  - !GetAtt SlideSyncFunction.Arn
+                  - !Sub "${SlideSyncFunction.Arn}:*"
+              # Entrega de logs de Step Functions: estas acciones solo aceptan "*".
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogDelivery
+                  - logs:GetLogDelivery
+                  - logs:UpdateLogDelivery
+                  - logs:DeleteLogDelivery
+                  - logs:ListLogDeliveries
+                  - logs:PutResourcePolicy
+                  - logs:DescribeResourcePolicies
+                  - logs:DescribeLogGroups
+                Resource: "*"
+
+  StateMachine:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: eco-clip-pipeline
+      StateMachineType: STANDARD
+      RoleArn: !GetAtt StateMachineRole.Arn
+      DefinitionS3Location: statemachine.asl.json
+      DefinitionSubstitutions:
+        SlideSyncArn: !GetAtt SlideSyncFunction.Arn
+      LoggingConfiguration:
+        Level: ERROR
+        IncludeExecutionData: false
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt StateMachineLogGroup.Arn
+      Tags:
+        - { Key: project, Value: eco-clip }
+
+  # ---------- Disparador: subir jobs/<talkId>/manifest.json ----------
+  TriggerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: events.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: start
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: states:StartExecution
+                Resource: !Ref StateMachine
+
+  ManifestUploadedRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: eco-clip-manifest-uploaded
+      Description: Arranca el pipeline cuando llega jobs/<talkId>/manifest.json
+      EventPattern:
+        source: [aws.s3]
+        detail-type: [Object Created]
+        detail:
+          bucket:
+            name: [!Ref BucketName]
+          object:
+            key: [{ wildcard: "jobs/*/manifest.json" }]
+      Targets:
+        - Id: pipeline
+          Arn: !Ref StateMachine
+          RoleArn: !GetAtt TriggerRole.Arn
+
+Outputs:
+  StateMachineArn:
+    Value: !Ref StateMachine
+  SlideSyncFunctionName:
+    Value: !Ref SlideSyncFunction

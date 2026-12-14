@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildTalk, applyCorrections, trimStart, parseProposal, type Manifest } from "../pipeline/src/talk-builder.ts";
+
+const item = (content: string, start: number) => ({
+  type: "pronunciation",
+  start_time: String(start),
+  end_time: String(start + 0.4),
+  alternatives: [{ content }],
+});
+
+// "bueno arrancar. hablamos de asian core y después pasa una más con las apis"
+const ITEMS = [
+  item("bueno", 0),
+  item("arrancar", 0.5),
+  { type: "punctuation", alternatives: [{ content: "." }] },
+  ...["hablamos", "de", "asian", "core", "y", "después", "pasa", "una", "más", "con", "las", "apis"].map((w, i) =>
+    item(w, 1 + i * 2),
+  ),
+];
+
+const MANIFEST: Manifest = {
+  talkId: "prueba-1",
+  title: "Prueba",
+  speaker: "Ana",
+  event: "Meetup",
+  audioKey: "raw/prueba-1/audio.m4a",
+  startAfter: "arrancar",
+  corrections: [[["asian", "core"], "AgentCore"]],
+  brand: { colors: {} },
+  slides: [
+    { id: "s1", title: "AgentCore", bullets: [{ id: "b1", text: "Qué es AgentCore" }] },
+    { id: "s2", title: "Las APIs", bullets: [{ id: "b2", text: "Las APIs" }] },
+  ],
+};
+
+const reply = (text: string) => async () => ({ text, latencyMs: 5, inputTokens: 10, outputTokens: 5 });
+
+test("corrige términos y recorta la transición", () => {
+  const words = ITEMS.filter((i) => i.type === "pronunciation").map((i) => ({
+    text: i.alternatives[0].content,
+    start: Number(i.start_time),
+    end: Number(i.end_time),
+  }));
+  const { words: fixed, applied } = applyCorrections(words, MANIFEST.corrections);
+  assert.equal(applied, 1);
+  assert.ok(fixed.some((w) => w.text === "AgentCore"));
+  assert.equal(trimStart(fixed, "arrancar")[0].text, "hablamos");
+});
+
+test("usa la propuesta del modelo cuando es válida", async () => {
+  const talk = await buildTalk(
+    MANIFEST,
+    ITEMS,
+    reply('Claro: [{"slideId":"s1","bulletId":"b1","wordIndexStart":2,"wordIndexEnd":3},{"slideId":"s2","bulletId":"b2","wordIndexStart":9,"wordIndexEnd":10}]'),
+    "modelo-prueba",
+  );
+  assert.equal(talk.meta.slidesync.source, "model");
+  assert.equal(talk.words[0].text, "hablamos");
+  assert.equal(talk.cues[1].at, talk.words[9].start);
+  assert.deepEqual(talk.slideStarts.map((s) => s.slideId), ["s1", "s2"]);
+  // El tramo de s2 dura menos de 8 s: no sale clip.
+  assert.equal(talk.clips.length, 1);
+  assert.equal(talk.clips[0].end, talk.words[9].start);
+});
+
+test("si el modelo falla o responde mal, decide el fallback", async () => {
+  const roto = await buildTalk(MANIFEST, ITEMS, reply("no sé"), "m");
+  assert.equal(roto.meta.slidesync.source, "fallback");
+  const caido = await buildTalk(MANIFEST, ITEMS, async () => { throw new Error("throttled"); }, "m");
+  assert.equal(caido.meta.slidesync.source, "fallback");
+  assert.match(caido.meta.slidesync.validationErrors[0], /throttled/);
+});
+
+test("rechaza talkId inseguro y JSON sin arreglo", async () => {
+  await assert.rejects(buildTalk({ ...MANIFEST, talkId: "../x" }, ITEMS, reply("[]"), "m"));
+  assert.equal(parseProposal("sin json"), null);
+});

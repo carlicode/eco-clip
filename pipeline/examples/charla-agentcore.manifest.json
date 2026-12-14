@@ -1,0 +1,110 @@
+{
+  "talkId": "charla-agentcore",
+  "title": "Cómo construir un agente que consume cualquier API",
+  "speaker": "Matías Santoro y Mateo Fernández",
+  "event": "AWS AI User Group Argentina · Meetup #2",
+  "language": "es-US",
+  "vocabulary": "eco-clip-agentcore-es",
+  "audioKey": "raw/charla-agentcore/muestra-2min.m4a",
+  "videoUrl": "/media/charla-agentcore-2min.mp4",
+  "startAfter": "arrancar",
+  "corrections": [
+    [
+      [
+        "asian",
+        "core"
+      ],
+      "AgentCore"
+    ],
+    [
+      [
+        "asian"
+      ],
+      "AgentCore"
+    ],
+    [
+      [
+        "ac"
+      ],
+      "AgentCore"
+    ],
+    [
+      [
+        "apii"
+      ],
+      "API"
+    ]
+  ],
+  "brand": {
+    "name": "AWS AI User Group Argentina",
+    "colors": {
+      "bg": "#0b1320",
+      "fg": "#e7e4df",
+      "accent": "#fc9c0c",
+      "muted": "#61696f"
+    },
+    "accent2": "#549ccc",
+    "fonts": {
+      "heading": "'Segoe UI', system-ui, -apple-system, sans-serif",
+      "body": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "radius": 10
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "title": "Cómo construir un agente que consume cualquier API",
+      "bullets": [
+        {
+          "id": "b1",
+          "text": "Amazon Bedrock AgentCore"
+        },
+        {
+          "id": "b2",
+          "text": "Harness + Gateway + Identity"
+        },
+        {
+          "id": "b3",
+          "text": "¿Cuándo vale la pena un agente?"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Un pedido, varias APIs",
+      "bullets": [
+        {
+          "id": "b4",
+          "text": "Un agente de viajes como caso de prueba"
+        },
+        {
+          "id": "b5",
+          "text": "Pedido en lenguaje natural"
+        },
+        {
+          "id": "b6",
+          "text": "APIs externas de vuelos y hoteles"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "La integración tradicional",
+      "bullets": [
+        {
+          "id": "b7",
+          "text": "Cada API nueva se vuelve un proyecto de integración"
+        }
+      ]
+    }
+  ],
+  "carousel": [
+    "Cómo construir un agente que consume cualquier API",
+    "Un pedido, varias APIs",
+    "La integración tradicional: un proyecto por API",
+    "AgentCore Harness: la configuración reemplaza la orquestación",
+    "AgentCore Gateway: tus APIs REST como tools MCP",
+    "AgentCore Identity: llamadas en nombre del usuario",
+    "Cualquier API puede volverse una capacidad del agente"
+  ]
+}

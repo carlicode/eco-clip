@@ -1,0 +1,169 @@
+{
+  "Comment": "Eco-clip: jobs/<talkId>/manifest.json en S3 -> Transcribe -> slide-sync con Bedrock (validado) -> talks/<talkId>.json",
+  "QueryLanguage": "JSONata",
+  "TimeoutSeconds": 7200,
+  "StartAt": "LeerManifiesto",
+  "States": {
+    "LeerManifiesto": {
+      "Type": "Task",
+      "Comment": "Acepta el evento de S3 (EventBridge) o una entrada manual {bucket, manifestKey}.",
+      "Resource": "arn:aws:states:::aws-sdk:s3:getObject",
+      "Arguments": {
+        "Bucket": "{% $exists($states.input.detail) ? $states.input.detail.bucket.name : $states.input.bucket %}",
+        "Key": "{% $exists($states.input.detail) ? $states.input.detail.object.key : $states.input.manifestKey %}"
+      },
+      "Assign": {
+        "bucket": "{% $exists($states.input.detail) ? $states.input.detail.bucket.name : $states.input.bucket %}",
+        "manifestKey": "{% $exists($states.input.detail) ? $states.input.detail.object.key : $states.input.manifestKey %}",
+        "manifest": "{% $parse($states.result.Body) %}"
+      },
+      "Next": "ValidarManifiesto"
+    },
+    "ValidarManifiesto": {
+      "Type": "Choice",
+      "Comment": "talkId seguro, el manifiesto en su propia carpeta y el audio bajo raw/.",
+      "Choices": [
+        {
+          "Condition": "{% $type($manifest.talkId) = 'string' and $contains($manifest.talkId, /^[a-z0-9-]{1,64}$/) and $manifestKey = 'jobs/' & $manifest.talkId & '/manifest.json' and $type($manifest.audioKey) = 'string' and $substring($manifest.audioKey, 0, 4) = 'raw/' and $count($manifest.slides) > 0 %}",
+          "Next": "MarcarEnProceso"
+        }
+      ],
+      "Default": "ManifiestoInvalido"
+    },
+    "ManifiestoInvalido": {
+      "Type": "Fail",
+      "Error": "ManifiestoInvalido",
+      "Cause": "Falta talkId [a-z0-9-], el manifiesto no está en jobs/<talkId>/manifest.json, el audio no está en raw/ o no hay slides."
+    },
+    "MarcarEnProceso": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:s3:putObject",
+      "Arguments": {
+        "Bucket": "{% $bucket %}",
+        "Key": "{% 'talks/' & $manifest.talkId & '.status.json' %}",
+        "ContentType": "application/json",
+        "Body": "{% $string({'talkId': $manifest.talkId, 'status': 'RUNNING', 'step': 'transcribe', 'execution': $states.context.Execution.Name, 'startedAt': $states.context.Execution.StartTime}) %}"
+      },
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "GuardarError", "Output": "{% $states.errorOutput %}" }],
+      "Next": "Transcribir"
+    },
+    "Transcribir": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:startTranscriptionJob",
+      "Arguments": {
+        "TranscriptionJobName": "{% 'eco-clip-' & $manifest.talkId & '-' & $substring($states.context.Execution.Name, 0, 80) %}",
+        "LanguageCode": "{% $exists($manifest.language) ? $manifest.language : 'es-US' %}",
+        "Media": { "MediaFileUri": "{% 's3://' & $bucket & '/' & $manifest.audioKey %}" },
+        "OutputBucketName": "{% $bucket %}",
+        "OutputKey": "{% 'transcripts/' & $manifest.talkId & '/transcribe.json' %}",
+        "Settings": "{% $merge([{'ShowSpeakerLabels': true, 'MaxSpeakerLabels': 2}, $exists($manifest.vocabulary) ? {'VocabularyName': $manifest.vocabulary} : {}]) %}"
+      },
+      "Assign": { "jobName": "{% $states.result.TranscriptionJob.TranscriptionJobName %}" },
+      "Retry": [
+        {
+          "ErrorEquals": ["Transcribe.LimitExceededException", "Transcribe.InternalFailureException"],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 4,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "GuardarError", "Output": "{% $states.errorOutput %}" }],
+      "Next": "EsperarTranscripcion"
+    },
+    "EsperarTranscripcion": {
+      "Type": "Wait",
+      "Seconds": 20,
+      "Next": "ConsultarTranscripcion"
+    },
+    "ConsultarTranscripcion": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:getTranscriptionJob",
+      "Arguments": { "TranscriptionJobName": "{% $jobName %}" },
+      "Output": {
+        "status": "{% $states.result.TranscriptionJob.TranscriptionJobStatus %}",
+        "reason": "{% $states.result.TranscriptionJob.FailureReason %}"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["Transcribe.LimitExceededException", "Transcribe.InternalFailureException"],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 4,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "GuardarError", "Output": "{% $states.errorOutput %}" }],
+      "Next": "TranscripcionLista"
+    },
+    "TranscripcionLista": {
+      "Type": "Choice",
+      "Choices": [
+        { "Condition": "{% $states.input.status = 'COMPLETED' %}", "Next": "SlideSync" },
+        { "Condition": "{% $states.input.status = 'FAILED' %}", "Next": "TranscripcionFallida" }
+      ],
+      "Default": "EsperarTranscripcion"
+    },
+    "TranscripcionFallida": {
+      "Type": "Pass",
+      "Output": {
+        "Error": "TranscribeFailed",
+        "Cause": "{% $exists($states.input.reason) ? $states.input.reason : 'Transcribe no dio motivo' %}"
+      },
+      "Next": "GuardarError"
+    },
+    "SlideSync": {
+      "Type": "Task",
+      "Comment": "Bedrock propone en qué palabra entra cada bullet; el validador decide (fallback proporcional).",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${SlideSyncArn}",
+        "Payload": {
+          "bucket": "{% $bucket %}",
+          "manifestKey": "{% $manifestKey %}",
+          "transcriptKey": "{% 'transcripts/' & $manifest.talkId & '/transcribe.json' %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "GuardarError", "Output": "{% $states.errorOutput %}" }],
+      "Next": "Listo"
+    },
+    "Listo": {
+      "Type": "Succeed"
+    },
+    "GuardarError": {
+      "Type": "Task",
+      "Comment": "Deja el error en talks/<talkId>.status.json para que la web lo muestre.",
+      "Resource": "arn:aws:states:::aws-sdk:s3:putObject",
+      "Arguments": {
+        "Bucket": "{% $bucket %}",
+        "Key": "{% 'talks/' & $manifest.talkId & '.status.json' %}",
+        "ContentType": "application/json",
+        "Body": "{% $string({'talkId': $manifest.talkId, 'status': 'FAILED', 'error': $states.input.Error, 'cause': $states.input.Cause, 'execution': $states.context.Execution.Name}) %}"
+      },
+      "Output": "{% $states.input %}",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "Fallo", "Output": "{% $states.input %}" }],
+      "Next": "Fallo"
+    },
+    "Fallo": {
+      "Type": "Fail",
+      "Error": "{% $exists($states.input.Error) ? $states.input.Error : 'PipelineError' %}",
+      "Cause": "{% $exists($states.input.Cause) ? $string($states.input.Cause) : 'sin detalle' %}"
+    }
+  }
+}
