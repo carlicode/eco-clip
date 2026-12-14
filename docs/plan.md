@@ -1,0 +1,44 @@
+# Plan hasta el cierre (actualizado el 14 de diciembre de 2026)
+
+Cierre: 15 de enero de 2027 a las 23:59 PT (04:59 del 16 en Chile). Se envía el 14. Quedan 32 días con Navidad y Año Nuevo en medio, así que el plan original de 5 semanas se comprime: la S0 empezó tarde y termina el 16.
+
+| Semana | A: producto y Amplify | B: pipeline IA | C: render | Hito verificable |
+| --- | --- | --- | --- | --- |
+| S0 · 14 a 16 dic | Repo público, Agent Toolkit con la skill de Amplify y su captura, `create` y URL viva en `preview` con la demo estática, Budget de 10 USD | Desbloquear Claude y GPT en Marketplace o quedarse con Ergo; primera llamada con JSON schema; Transcribe sobre 2 min de audio | `hyperframes lambda deploy --concurrency=8`, render del ejemplo oficial y costo medido | URL viva en el formulario, 3 servicios probados |
+| S1 · 17 a 23 dic | Auth, tabla `files` con RLS, URL prefirmada, polling de jobs | Lambda dispatcher; Step Functions con Transcribe, Bedrock y fan-out de render; `brand.json` desde el PDF | Plantilla de clip con captions y slide de fondo | Un audio real vuelve como clip con subtítulos sincronizados |
+| S2 · 24 a 30 dic (media capacidad) | Mini-sitio `/t/<slug>` con OG image | Mapa slide-palabra real con validación y fallback | Plantilla slide-sync, reel 16:9, carrusel PDF | Demo de punta a punta con la charla semilla |
+| S3 · 31 dic a 6 ene | Pulido visual, accesibilidad AA, `/health` profundo | Rate limit, retries, manejo de 429 y 503 | Segundo tema visual, render en menos de 2 min | 5 charlas reales procesadas sin intervención |
+| S4 · 7 a 11 ene | README final, artículo de 500+ palabras | Costos medidos en Cost Explorer | Video de menos de 3 min en YouTube | Artículo revisado por los tres, video publicado |
+| S5 · 12 a 15 ene | 13: congelar `production`. 14: enviar. 15: monitorear | Verificar sin login y desde otra red | Lifecycle del bucket hasta el 12 de febrero | Envío el 14 |
+
+Del 16 de enero al 12 de febrero: alguien abre la app cada 2 días y corre `npm run day1` (revisa el backend y lo reactiva con `aws amplifygen3 backend resume` si hace falta).
+
+## Pruebas del día 1 (punto 4 de Matías)
+
+Resultado del 14 de diciembre, cuenta usada para la prueba, us-east-1:
+
+| Modelo | Resultado |
+| --- | --- |
+| `us.anthropic.claude-sonnet-5-5` | AccessDeniedException: "not available for this account" |
+| `us.anthropic.claude-haiku-5-5` | AccessDeniedException: "not available for this account" |
+| `us.openai.gpt-5.5` | AccessDeniedException: "not available for this account" |
+| `us.amazon.nova-2-lite-v1:0` | OK, 387 ms, entrada texto, imagen y video |
+| `us.amazon.ergo-1.0` | OK, 855 ms, solo texto. Con `maxTokens` 20 el razonamiento se come todo y no hay texto; con 400 responde bien |
+
+Pendiente: habilitar el acceso a Claude y GPT en Bedrock (consola, Model access o Marketplace) en la cuenta del equipo y repetir con `npm run day1`. Mientras tanto, `BEDROCK_MODEL_ID_*=us.amazon.nova-2-lite-v1:0` o `us.amazon.ergo-1.0` dejan todo funcionando.
+
+## Comparación de modelos en S1 (propuesta del 14-12, 14:45)
+
+Candidatos: Nova 2 Lite, Ergo 1.0 y Claude Haiku 5.5 (más Sonnet 5.5 si se habilita). Se corren con 3 charlas reales y el mismo prompt, cambiando solo `BEDROCK_MODEL_ID_*`.
+
+| Métrica | Cómo se mide |
+| --- | --- |
+| JSON válido | % de respuestas que pasan el schema sin reintento |
+| Slide-sync | % de bullets que `validate()` acepta y que caen a 2 palabras o menos de la marca manual |
+| Calidad de los momentos | Voto a ciegas de los tres sobre los 6 a 8 momentos de cada modelo |
+| Tiempo | `metrics.latencyMs` de Converse |
+| Costo | `usage` × precio de `lib/models.ts` |
+
+Gana el que mejor salga en el total. Si gana Ergo, que solo lee texto, las slides que son imagen se mandan a Nova 2 Lite.
+
+Datos verificados con `aws bedrock get-foundation-model` el 14-12: Nova 2 Lite acepta texto, imagen y video; Claude Haiku 5.5, Sonnet 5.5 y GPT-5.5 aceptan texto e imagen; Ergo solo texto. Precios en us-east-1 por millón de tokens: Nova 2 Lite 0,33 / 2,75; Ergo 1,10 / 3,30; Haiku 5.5 0,10 / 0,50 (tarifa de Anthropic, confirmar en Bedrock).

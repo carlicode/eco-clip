@@ -1,0 +1,69 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #17202c;
+  --muted: #5c6b7a;
+  --accent: #ff7a45;
+  --line: #e4e0d8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+section { margin: 48px 0; }
+h1 { font-family: Georgia, serif; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 16px; }
+h2 { font-family: Georgia, serif; font-size: 1.6rem; margin: 0 0 16px; }
+
+.site-header { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+.site-header nav { display: flex; gap: 20px; }
+.site-header nav a { text-decoration: none; color: var(--muted); }
+.site-header nav a:hover { color: var(--fg); }
+.logo { font-family: Georgia, serif; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.logo span { color: var(--accent); }
+.site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 32px 24px; border-top: 1px solid var(--line); }
+
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--accent); font-weight: 600; }
+.lead { font-size: 1.15rem; color: #2c3a49; }
+.diffs { padding-left: 18px; }
+.diffs li { margin: 6px 0; }
+.note { color: var(--muted); font-size: .9rem; }
+.steps li { margin: 8px 0; }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media (max-width: 800px) { .grid3 { grid-template-columns: 1fr; } }
+.card h3 { font-size: 1rem; margin: 8px 0 0; }
+
+.player { width: 100%; max-width: 340px; margin: 0 auto; }
+.frame { position: relative; aspect-ratio: 9 / 16; padding: 20px 18px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 14px 40px rgba(15, 27, 45, .25); }
+.frame-top { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
+.hook { font-size: 1.05rem; font-weight: 700; margin-top: 10px; line-height: 1.25; }
+.slide { margin-top: auto; margin-bottom: auto; border: 2px solid; padding: 14px; }
+.slide h3 { margin: 0 0 10px; font-size: 1.2rem; }
+.slide ul { list-style: none; padding: 0; margin: 0; }
+.slide li { display: flex; gap: 8px; align-items: baseline; margin: 8px 0; font-size: .92rem; opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease; }
+.slide li.in { opacity: 1; transform: none; }
+.slide li span { flex: 0 0 8px; height: 8px; border-radius: 50%; }
+.caption { min-height: 3.2em; text-align: center; font-weight: 800; font-size: 1.25rem; line-height: 1.5; margin-bottom: 14px; }
+.caption span { padding: 0 3px; border-radius: 4px; margin: 0 1px; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; opacity: .6; }
+.bar div { height: 100%; }
+.controls { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.controls button { background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
+.time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: 700; }
+.cost-block { margin: 28px 0; }
+
+.minisite { padding: 32px; margin: 24px 0; }
+.minisite h2 { margin-top: 40px; }
+.carousel { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+.carousel-card { flex: 0 0 200px; aspect-ratio: 4 / 5; border: 2px solid; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+.carousel-card p { font-size: 1.15rem; margin: 0; }
+.swatches { display: flex; gap: 20px; flex-wrap: wrap; }
+.swatches div { display: flex; align-items: center; gap: 8px; }
+.swatches span { width: 28px; height: 28px; border-radius: 50%; border: 1px solid; }
