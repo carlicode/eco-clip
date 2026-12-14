@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ClipPlayer from "@/components/ClipPlayer";
+import ClipVideo from "@/components/ClipVideo";
 import { AGENTCORE_TALK } from "@/lib/demo";
 
 export default function Home() {
@@ -40,10 +41,11 @@ export default function Home() {
 
       <section>
         <h2>Los clips de esta charla</h2>
+        <p className="note">MP4 verticales 9:16 renderizados con los mismos datos: listos para Reels, TikTok o Shorts.</p>
         <div className="grid3">
           {talk.clips.map((c) => (
             <div key={c.id} className="card">
-              <ClipPlayer talk={talk} clipId={c.id} />
+              <ClipVideo talk={talk} clipId={c.id} />
               <h3>{c.title}</h3>
             </div>
           ))}

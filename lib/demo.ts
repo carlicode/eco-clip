@@ -30,7 +30,7 @@ export interface Talk {
   audioUrl?: string; // si existe, el audio marca el tiempo y los subtítulos lo siguen
   words: Word[];
   cues: Cue[];
-  clips: Array<{ id: string; title: string; hook: string; start: number; end: number }>;
+  clips: Array<{ id: string; title: string; hook: string; start: number; end: number; file?: string }>;
   carousel: string[];
   meta?: {
     source: string;

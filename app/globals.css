@@ -75,3 +75,5 @@ tr.total td { font-weight: 700; }
 .frame:has(.talk-video) .slide h3 { font-size: 1rem; }
 .frame:has(.talk-video) .slide li { font-size: .82rem; margin: 5px 0; }
 .frame:has(.talk-video) .big-play { top: 32%; }
+.vertical-mp4 { width: 100%; aspect-ratio: 9 / 16; display: block; background: #0b1320; border-radius: 10px; box-shadow: 0 14px 40px rgba(15, 27, 45, .25); }
+.download { background: var(--fg); color: var(--bg); border-radius: 999px; padding: 8px 16px; font-weight: 600; text-decoration: none; font-size: .9rem; }

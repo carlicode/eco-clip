@@ -1393,21 +1393,24 @@
    "title": "Un agente que consume cualquier API",
    "hook": "¿Cuándo vale la pena construir un agente?",
    "start": 27.129,
-   "end": 66.54
+   "end": 66.54,
+   "file": "/media/clips/charla-agentcore-c1.mp4"
   },
   {
    "id": "c2",
    "title": "El agente de viajes",
    "hook": "Un pedido en lenguaje natural, varias APIs",
    "start": 66.54,
-   "end": 101.819
+   "end": 101.819,
+   "file": "/media/clips/charla-agentcore-c2.mp4"
   },
   {
    "id": "c3",
    "title": "El costo de integrar",
    "hook": "Cada API nueva, un proyecto de integración",
    "start": 101.819,
-   "end": 119.93
+   "end": 119.93,
+   "file": "/media/clips/charla-agentcore-c3.mp4"
   }
  ],
  "carousel": [

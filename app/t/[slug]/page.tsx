@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import ClipPlayer from "@/components/ClipPlayer";
+import ClipVideo from "@/components/ClipVideo";
 import { getTalk, TALKS } from "@/lib/demo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,7 +29,7 @@ export default async function MiniSite({ params }: Props) {
       <div className="grid3">
         {talk.clips.map((c) => (
           <div key={c.id}>
-            <ClipPlayer talk={talk} clipId={c.id} />
+            <ClipVideo talk={talk} clipId={c.id} />
             <p>{c.title}</p>
           </div>
         ))}

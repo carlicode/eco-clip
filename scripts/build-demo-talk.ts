@@ -144,9 +144,9 @@ const talk = {
   words,
   cues,
   clips: [
-    { id: "c1", title: "Un agente que consume cualquier API", hook: "¿Cuándo vale la pena construir un agente?", start: first, end: s3Start },
-    { id: "c2", title: "El agente de viajes", hook: "Un pedido en lenguaje natural, varias APIs", start: s3Start, end: s4Start },
-    { id: "c3", title: "El costo de integrar", hook: "Cada API nueva, un proyecto de integración", start: s4Start, end },
+    { id: "c1", title: "Un agente que consume cualquier API", hook: "¿Cuándo vale la pena construir un agente?", start: first, end: s3Start, file: "/media/clips/charla-agentcore-c1.mp4" },
+    { id: "c2", title: "El agente de viajes", hook: "Un pedido en lenguaje natural, varias APIs", start: s3Start, end: s4Start, file: "/media/clips/charla-agentcore-c2.mp4" },
+    { id: "c3", title: "El costo de integrar", hook: "Cada API nueva, un proyecto de integración", start: s4Start, end, file: "/media/clips/charla-agentcore-c3.mp4" },
   ],
   carousel: [
     "Cómo construir un agente que consume cualquier API",
