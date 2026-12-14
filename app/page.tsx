@@ -1,5 +1,4 @@
 import Link from "next/link";
-import ClipPlayer from "@/components/ClipPlayer";
 import ClipVideo from "@/components/ClipVideo";
 import { AGENTCORE_TALK } from "@/lib/demo";
 
@@ -33,17 +32,17 @@ export default function Home() {
           </ul>
           <p className="note">
             Demo sin login con una charla real: <em>{talk.title}</em>, de {talk.speaker} en el {talk.event}.
-            Dale a reproducir y mira cómo entra cada bullet cuando lo dicen.
+            Dale play: la slide cambia cuando ellos la cambian y cada palabra se resalta cuando la dicen.
           </p>
         </div>
-        <ClipPlayer talk={talk} />
+        <ClipVideo talk={talk} clipId={talk.clips[0].id} />
       </section>
 
       <section>
-        <h2>Los clips de esta charla</h2>
+        <h2>Más clips de esta charla</h2>
         <p className="note">MP4 verticales 9:16 renderizados con los mismos datos: listos para Reels, TikTok o Shorts.</p>
         <div className="grid3">
-          {talk.clips.map((c) => (
+          {talk.clips.slice(1).map((c) => (
             <div key={c.id} className="card">
               <ClipVideo talk={talk} clipId={c.id} />
               <h3>{c.title}</h3>
