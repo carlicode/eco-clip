@@ -13,6 +13,50 @@ Cierre: 15 de enero de 2027 a las 23:59 PT (04:59 del 16 en Chile). Se envía el
 
 Del 16 de enero al 12 de febrero: alguien abre la app cada 2 días y corre `npm run day1` (revisa el backend y lo reactiva con `aws amplifygen3 backend resume` si hace falta).
 
+## Entregables y criterios de aceptación
+
+Estado real al 14-12 en `docs/estado-actual.md`. Responsables **propuestos** en `docs/reparto-equipo.md` (sin confirmar). Contratos en `docs/contracts.md`.
+Un criterio sin prueba ejecutada queda como PENDIENTE, aunque el código exista.
+
+### S0 (hasta el 16-12)
+
+| Entregable | Responsable propuesto | Criterio de aceptación | Estado al 14-12 |
+| --- | --- | --- | --- |
+| Diagnóstico y base compartida | Fernando | Existen `estado-actual.md`, `contracts.md` y `reparto-equipo.md` con evidencia por componente | Hecho, falta que el equipo lo revise |
+| URL viva en `preview` | Fernando | `curl /` → 200 y `/api/health` → `ok` | Hecho |
+| Agent Toolkit con la skill `aws-amplify` | Fernando | `aws agent-toolkit list-installed-skills` la lista; `docs/agent-toolkit-proof.md` completo con captura | PENDIENTE |
+| Integraciones S3 y Bedrock en `preview` | Matías | `integration list` muestra las dos; `/api/health?deep=1` → `ok` con Nova 2 Lite | PENDIENTE (cambio de IAM: aprobación) |
+| Budget de 10 USD | Matías | `aws budgets describe-budgets` lo lista con alerta por email | PENDIENTE |
+| Material de prueba | Matías (compromiso expresado) | Dos grabaciones y el PDF en `raw/<talkId>/`; cada archivo registrado con su escenario en `docs/material-prueba.md` | PENDIENTE |
+| HyperFrames en Lambda | Carli | Render del ejemplo oficial en Lambda con su tiempo y costo medidos | PENDIENTE |
+| Acceso a Claude o GPT | Matías | `npm run day1` responde OK, o queda la decisión escrita de seguir con Nova/Ergo | PENDIENTE |
+
+### S1 (17 al 23-12)
+
+| Entregable | Responsable propuesto | Criterio de aceptación |
+| --- | --- | --- |
+| Pipeline desplegado | Matías | Subir `pipeline/examples/charla-agentcore.manifest.json` a `jobs/` termina en `talks/charla-agentcore.status.json` con `DONE`; un manifiesto inválido termina en `ManifiestoInvalido` sin crear trabajos de Transcribe |
+| Disparador con worker simulado | Matías | La state machine llama a un worker falso que devuelve el contrato 6, sin HyperFrames |
+| Timeout y fallos visibles | Matías | Una ejecución que falla o pasa el timeout deja `status.json` en `FAILED` o `TIMED_OUT`, nunca en `RUNNING` |
+| Fixture del material autorizado | Carli | Transcripción real en `tests/fixtures/` (menos de 1 MB) y un test que la usa |
+| Slide-sync con material real | Carli | `npm test` pasa; con el fixture, los cues son monótonos y cada bullet cae a 2 palabras o menos de la marca manual en al menos el 80 % de los casos (o queda documentado por qué no) |
+| Comparación de modelos | Carli | Tabla con JSON válido, slide-sync, latencia y costo por modelo (ver más abajo), corrida sobre las 3 charlas |
+| Carga y estado del trabajo en la web | Fernando | Desde `preview`, subir MP4 + PDF crea `jobs/<talkId>/manifest.json` y la página muestra RUNNING → DONE leyendo `status.json` |
+| Plantilla de clip con captions | Carli | Un clip vertical renderizado con HyperFrames a partir de `talks/<talkId>.json` |
+
+### S2 a S5
+
+| Entregable | Responsable propuesto | Criterio de aceptación |
+| --- | --- | --- |
+| Mini-sitio con OG image | Fernando | `/t/<slug>` muestra la imagen correcta al compartir el link y funciona con el backend pausado |
+| Fan-out de render | Matías + Carli | Map con `MaxConcurrency`; 8 clips de una charla de 45 min en menos de 2 min |
+| Carrusel PDF | Carli + Fernando | PDF descargable con la marca de la charla |
+| `/costs` con datos medidos | Fernando (vista) + Carli (datos) | Muestra el contrato 7 con fuente `medido` o `calculado` y sus supuestos |
+| 5 charlas sin intervención | Equipo | 5 manifiestos procesados de punta a punta sin tocar nada a mano |
+| Experimento YouTube | Carli | `docs/experimento-youtube.md` con el mecanismo autorizado evaluado y el veredicto viable / no viable. No bloquea el envío |
+| Congelamiento | Equipo | Nadie despliega a `production` desde el 13-01 |
+| Lifecycle del bucket | Matías | Ningún objeto necesario para la evaluación se borra antes del 12-02 |
+
 ## Pruebas del día 1 (punto 4 de Matías)
 
 Resultado del 14 de diciembre, cuenta usada para la prueba, us-east-1:
