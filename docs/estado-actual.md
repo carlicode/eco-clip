@@ -3,6 +3,23 @@
 Diagnóstico del 14 de diciembre de 2026 (noche, hora de Chile). Cuenta AWS 730335553338, región us-east-1.
 Todas las consultas a AWS fueron de solo lectura. Nada se creó ni se modificó en la nube.
 
+## Actualización del 17-12-2026
+
+Hecho con la skill `aws-amplify` cargada, con aprobación del usuario para los cambios de IAM en `preview`:
+
+| Componente | Antes (14-12) | Ahora (17-12) | Evidencia |
+| --- | --- | --- | --- |
+| Integración S3 `media` | No existía | DESPLEGADO Y VERIFICADO en `preview` | `integration list`; la política de sesión del deploy `myglfj1frm` da `s3:Get/Put/Delete/List` solo sobre el bucket. Que la web lea y escriba en S3: PENDIENTE (ninguna ruta lo usa todavía) |
+| Integración Bedrock `writer` (sin `--arn`) | No existía | DESPLEGADO Y VERIFICADO en `preview` | `/api/health?deep=1` → `ok` con Nova 2 Lite (antes `degraded`) |
+| Variables `BEDROCK_MODEL_ID_*` | Vacías | `us.amazon.nova-2-lite-v1:0` en `preview` | `var list -e preview --all` |
+| Deploy activo de `preview` | `5vuqohww51` | `myglfj1frm` (commit `906129b`) | `aws amplifygen3 deploy` |
+| Skill `aws-amplify` en la máquina de Fernando | `[]` | Instalada (v3) | `docs/evidencia/list-installed-skills-fernando.txt` |
+| Roles IAM con `PowerUserAccess` | PENDIENTE DE VERIFICACIÓN | Es el default del CLI: en modo `scoped` la app solo usa lo de sus integraciones; el build corre con el rol completo | `SKILL.md`, sección "Security Considerations" |
+| `npm run build:pipeline` | PENDIENTE | OK (probado el 17-12 con los PRs #2 a #4 fusionados en una copia aparte) | — |
+| Cuenta del proyecto | Sin decidir | A (730335553338) | `docs/decisiones.md` |
+
+Sigue pendiente: pipeline sin desplegar, regla del bucket que borra todo a los 30 días, bucket sin política que rechace HTTP, Budget, render con HyperFrames.
+
 ## Estados usados
 
 | Estado | Qué significa | Evidencia mínima |
