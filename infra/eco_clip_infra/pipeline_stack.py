@@ -61,7 +61,7 @@ class PipelineStack(Stack):
         construct_id: str,
         *,
         bucket_name: str,
-        model_id: str,
+        model_id: str | None,
         bedrock_models: list[str],
         **kwargs,
     ) -> None:
@@ -76,7 +76,8 @@ class PipelineStack(Stack):
             self,
             "Template",
             template_file=str(includable_template()),
-            parameters={"BucketName": bucket_name, "ModelId": model_id},
+            # ModelId solo se pasa si se pidió por contexto: si no, queda el Default de la plantilla.
+            parameters={"BucketName": bucket_name, **({"ModelId": model_id} if model_id else {})},
         )
 
         # ---------- Código de la Lambda (antes: cloudformation package) ----------

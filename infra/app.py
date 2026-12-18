@@ -54,8 +54,10 @@ pipeline = PipelineStack(
     env=env,
     description="Eco-clip: Step Functions + Lambda slide-sync + EventBridge (desde pipeline/template.yaml)",
     bucket_name=bucket_name,
-    model_id=ctx("modelId", "us.amazon.nova-2-lite-v1:0"),
-    bedrock_models=ctx("bedrockModels", ["us.amazon.nova-2-lite-v1:0", "us.amazon.ergo-1.0"]),
+    # Sin -c modelId=... manda el default de pipeline/template.yaml (Ergo, provisorio
+    # hasta el voto con las 3 charlas). Así la plantilla es la única fuente del modelo.
+    model_id=ctx("modelId"),
+    bedrock_models=ctx("bedrockModels", ["us.amazon.ergo-1.0", "us.amazon.nova-2-lite-v1:0"]),
 )
 # El pipeline usa el bucket por nombre (sin exports entre stacks), pero tiene que
 # existir antes y mandar eventos a EventBridge.

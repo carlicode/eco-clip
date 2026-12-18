@@ -38,12 +38,12 @@ Se cambian en `cdk.json` o con `CTX="-c clave=valor"`.
 | `bucketName` | `eco-clip-media-<cuenta>` | Nombre del bucket |
 | `existingBucket` | `false` | `true` si el bucket ya existe: no se crea, solo se le activa EventBridge (conserva sus otras notificaciones) |
 | `destroyBucket` | `false` | `true` para que `destroy` vacíe y borre el bucket (solo cuentas de prueba) |
-| `lifecycleDays` | `60` | Días hasta borrar lo crudo e intermedio. `talks/` y `renders/` no vencen |
+| `lifecycleDays` | `60` | Días hasta borrar lo crudo e intermedio (`raw/ transcripts/ jobs/ deploy/`). `talks/`, `renders/` y `vocab/` no vencen. Las subidas incompletas se abortan al día en todo el bucket |
 | `manageVocabularies` | `true` | `false` si los vocabularios ya existen en la cuenta |
 | `languageCode` | `es-US` | Idioma de los vocabularios |
-| `modelId` | `us.amazon.nova-2-lite-v1:0` | `MODEL_ID` de la Lambda de slide-sync |
-| `bedrockModels` | Nova 2 Lite y Ergo | Modelos que la Lambda y la política pueden invocar. Ej.: `CTX='-c bedrockModels=["us.amazon.ergo-1.0"]'` |
-| `budgetEmail` / `budgetUsd` | vacío / `10` | Con un email, crea un Budget mensual filtrado por la etiqueta `project=eco-clip` (activar esa etiqueta de costos en Billing) |
+| `modelId` | sin valor | `MODEL_ID` de la Lambda de slide-sync. Sin valor queda el `Default` de `pipeline/template.yaml` (Ergo, provisorio hasta el voto con 3 charlas). Ej.: `CTX='-c modelId=us.amazon.nova-2-lite-v1:0'` |
+| `bedrockModels` | Ergo y Nova 2 Lite | Modelos que la Lambda y la política pueden invocar; tiene que incluir el `modelId` que se use. Ej.: `CTX='-c bedrockModels=["us.amazon.ergo-1.0"]'` |
+| `budgetEmail` / `budgetUsd` | vacío / `10` | Con un email, crea el Budget mensual `eco-clip-cuenta` **sin filtro**: mide todo el gasto de la cuenta (Bedrock on-demand y Transcribe no llevan tags). Avisa al 80 % real y al 100 % previsto |
 
 ## Vocabularios
 

@@ -3,8 +3,7 @@
   "watch": { "include": ["app.py", "eco_clip_infra/**"] },
   "context": {
     "region": "us-east-1",
-    "modelId": "us.amazon.nova-2-lite-v1:0",
-    "bedrockModels": ["us.amazon.nova-2-lite-v1:0", "us.amazon.ergo-1.0"],
+    "bedrockModels": ["us.amazon.ergo-1.0", "us.amazon.nova-2-lite-v1:0"],
     "existingBucket": false,
     "manageVocabularies": true,
     "destroyBucket": false,

@@ -46,8 +46,8 @@ class StorageStack(Stack):
             self.bucket = s3.Bucket.from_bucket_name(self, "MediaBucket", bucket_name)
             self.bucket.enable_event_bridge_notification()
         else:
-            # Lifecycle solo sobre lo crudo y lo intermedio: talks/ y renders/
-            # (lo que muestra la web y la demo) no vencen.
+            # Lifecycle solo sobre lo crudo y lo intermedio: talks/, renders/ y vocab/
+            # (lo que muestra la web, la demo y los vocabularios) no vencen.
             expiring = ["raw/", "transcripts/", "jobs/", "deploy/"]
             self.bucket = s3.Bucket(
                 self,
@@ -58,14 +58,21 @@ class StorageStack(Stack):
                 enforce_ssl=True,
                 object_ownership=s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
                 event_bridge_enabled=True,
+                # Mismas reglas (IDs y días) que el bucket real de la cuenta A desde el 17-12:
+                # una por prefijo y una aparte que aborta subidas incompletas en todo el bucket.
                 lifecycle_rules=[
                     s3.LifecycleRule(
                         id=f"vencer-{p.rstrip('/')}",
                         prefix=p,
                         expiration=Duration.days(lifecycle_days),
-                        abort_incomplete_multipart_upload_after=Duration.days(1),
                     )
                     for p in expiring
+                ]
+                + [
+                    s3.LifecycleRule(
+                        id="abortar-multipart",
+                        abort_incomplete_multipart_upload_after=Duration.days(1),
+                    )
                 ],
                 removal_policy=RemovalPolicy.DESTROY if destroy_bucket else RemovalPolicy.RETAIN,
                 auto_delete_objects=destroy_bucket,
@@ -82,16 +89,18 @@ class StorageStack(Stack):
             self._vocabulary(path.stem, path, language_code)
 
         # ---------- Budget (opcional) ----------
+        # Sin filtro: la cuenta es del proyecto, así que mide todo su gasto. Un filtro por
+        # tag casi no contaría nada (Bedrock on-demand y Transcribe no llevan el tag, y
+        # habría que activarlo como cost allocation tag en Billing).
         if budget_email:
             budgets.CfnBudget(
                 self,
                 "Budget",
                 budget=budgets.CfnBudget.BudgetDataProperty(
-                    budget_name=f"eco-clip-{self.region}",
+                    budget_name="eco-clip-cuenta",
                     budget_type="COST",
                     time_unit="MONTHLY",
                     budget_limit=budgets.CfnBudget.SpendProperty(amount=budget_usd, unit="USD"),
-                    cost_filters={"TagKeyValue": ["user:project$eco-clip"]},
                 ),
                 notifications_with_subscribers=[
                     budgets.CfnBudget.NotificationWithSubscribersProperty(
