@@ -2,8 +2,8 @@
 
 Las reglas piden: "Install the AWS Agent Toolkit with the AWS Amplify skill and use it to build the application."
 
-**Estado (15-12-2026): skill instalada y consultada. Falta que el agente ejecute con ella `create`, las integraciones y el deploy** (tabla de abajo, todo PENDIENTE).
-Hasta hoy `aws agent-toolkit list-installed-skills` devolvía `[]` en la máquina de Fernando (`docs/estado-actual.md`): la app `eco-clip` se creó sin la skill, y esa parte no se puede dar por cumplida.
+**Estado (17-12-2026): las integraciones S3 y Bedrock y el deploy a `preview` se hicieron con la skill cargada, en la cuenta del equipo (A, 730335553338).**
+El `create` de la app (14-12) se hizo sin la skill: hasta el 17-12 `aws agent-toolkit list-installed-skills` devolvía `[]` en la máquina de Fernando. Esa parte no se da por cumplida; lo demás sí (sección "Uso en la cuenta del equipo").
 
 ## Instalación
 
@@ -34,10 +34,30 @@ El agente cargó la skill con `Skill(aws-amplify)` antes de tocar nada y siguió
 | --- | --- | --- | --- |
 | 15-12-2026 | Instalar la skill | `aws agent-toolkit add-skill --skill-name aws-amplify --agent claude-code` | este PR |
 | 15-12-2026 | Verificar credenciales | `aws amplifygen3 app list` | este PR |
-| PENDIENTE | `create` de la app | `aws amplifygen3 create --name eco-clip --region us-east-1` | |
-| PENDIENTE | Integración S3 | `aws amplifygen3 integration connect s3 ...` | |
-| PENDIENTE | Integración Bedrock (Ergo y Nova 2 Lite, un ARN por llamada) | `aws amplifygen3 integration connect bedrock ...` | |
-| PENDIENTE | Deploy a preview | `aws amplifygen3 deploy -e preview` | |
+| 14-12-2026 | `create` de la app (**sin la skill**) | `aws amplifygen3 create --name eco-clip --region us-east-1` | — |
+| 17-12-2026 | Instalar la skill en la máquina de Fernando | `aws agent-toolkit add-skill --skill-name aws-amplify --agent claude-code --region us-east-1` | — |
+| 17-12-2026 | Verificar credenciales (regla crítica 1) | `aws amplifygen3 app list` → `eco-clip` | — |
+| 17-12-2026 | Integración S3 | `aws amplifygen3 integration connect s3 --name media --id eco-clip-media-730335553338 -e preview` | — |
+| 17-12-2026 | Integración Bedrock (sin `--arn`: todos los modelos, mientras se decide el default) | `aws amplifygen3 integration connect bedrock --name writer -e preview` | — |
+| 17-12-2026 | Variables de modelo | `aws amplifygen3 var set BEDROCK_MODEL_ID_{SCRIPT,SLIDESYNC,CHEAP} us.amazon.nova-2-lite-v1:0 -e preview` | — |
+| 17-12-2026 | Deploy a preview | `aws amplifygen3 deploy -e preview --app eco-clip` → deploy `myglfj1frm`, 23 s | `906129b` |
+
+## Uso en la cuenta del equipo (17-12-2026)
+
+Máquina de Fernando, AWS CLI 2.43.7, agente Claude Code. Salida de `list-installed-skills` en [`docs/evidencia/list-installed-skills-fernando.txt`](evidencia/list-installed-skills-fernando.txt).
+El agente cargó la skill con `Skill(aws-amplify)` antes de ejecutar nada y leyó `references/integration-aws.md`, `references/core-var.md` y `references/deployment-deploy.md`.
+
+| Regla de `SKILL.md` o de sus referencias | Qué hizo el agente |
+| --- | --- |
+| "Gen 3 or Gen 2: Decide First" | `amplify.jsonc` en la raíz, sin `amplify/backend.ts`: Gen 3, solo `aws amplifygen3` |
+| Crítica 1: "Verify credentials first" | `aws amplifygen3 app list` antes de cualquier cambio |
+| `integration-aws.md`: revisar que el bucket cifre y rechace HTTP antes de conectarlo | `get-bucket-encryption` → AES256; `get-bucket-policy` → sin política. Lo avisó al usuario: falta denegar `aws:SecureTransport=false` |
+| Crítica 2: "Recommend `npm run build` locally before deploying" | `npm run build` local OK antes del deploy |
+| `deployment-deploy.md`, checklist 3: no subir nada secreto | `git status` limpio y sin `.env*` reales antes de desplegar |
+| Crítica 3: esperar el sí del usuario antes de cambios de IAM | Las integraciones amplían el rol de `preview`: pidió y esperó la aprobación explícita del usuario. `production` no se tocó |
+| `integration-aws.md`, Bedrock: avisar que una URL de `preview` es pública y que cualquiera puede generar llamadas facturadas | Lo avisó y propuso proteger `/api/health?deep=1` (hecho: exige el header `x-health-key`) |
+
+Verificación después del deploy: `/api/health?deep=1` respondió `ok` con las dos llamadas a Nova 2 Lite (antes `degraded` por `AccessDenied`), y la política de sesión del deploy incluye `bedrock:InvokeModel` y `s3:Get/Put/Delete/List` solo sobre el bucket.
 
 ## Extractos
 
