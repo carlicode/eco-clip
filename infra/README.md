@@ -4,7 +4,7 @@ Dos stacks, desplegables en cualquier cuenta con un perfil de AWS:
 
 | Stack | Qué crea |
 | --- | --- |
-| `EcoClipStorage` | Bucket `eco-clip-media-<cuenta>` (privado, cifrado, solo HTTPS, eventos a EventBridge, lifecycle en `raw/ transcripts/ jobs/ deploy/`), vocabularios de Transcribe desde `vocab/*.txt` y, opcional, un Budget |
+| `EcoClipStorage` | Con `existingBucket=false`, el bucket `eco-clip-media-<cuenta>` (privado, cifrado, solo HTTPS, eventos a EventBridge, lifecycle en `raw/ transcripts/ jobs/ deploy/`), vocabularios de Transcribe desde `vocab/*.txt` y, opcional, un Budget |
 | `EcoClipPipeline` | Todo `pipeline/template.yaml` importado con `CfnInclude` (Step Functions, Lambda de slide-sync, roles, regla de EventBridge), más permisos de Bedrock para Nova 2 Lite y Ergo y una política administrada reutilizable (`eco-clip-bedrock-invoke-<región>`) |
 
 `pipeline/template.yaml` y `pipeline/statemachine.asl.json` siguen siendo la fuente de verdad del pipeline: CDK los lee en cada `synth`.
@@ -36,7 +36,7 @@ Se cambian en `cdk.json` o con `CTX="-c clave=valor"`.
 | Clave | Default | Para qué |
 | --- | --- | --- |
 | `bucketName` | `eco-clip-media-<cuenta>` | Nombre del bucket |
-| `existingBucket` | `false` | `true` si el bucket ya existe: no se crea, solo se le activa EventBridge (conserva sus otras notificaciones) |
+| `existingBucket` | `true` | El bucket ya existe (cuenta del equipo): no se crea, solo se le activa EventBridge (conserva sus otras notificaciones). En una cuenta nueva: `CTX="-c existingBucket=false"` para crearlo |
 | `destroyBucket` | `false` | `true` para que `destroy` vacíe y borre el bucket (solo cuentas de prueba) |
 | `lifecycleDays` | `60` | Días hasta borrar lo crudo e intermedio (`raw/ transcripts/ jobs/ deploy/`). `talks/`, `renders/` y `vocab/` no vencen. Las subidas incompletas se abortan al día en todo el bucket |
 | `manageVocabularies` | `true` | `false` si los vocabularios ya existen en la cuenta |
@@ -56,7 +56,7 @@ Ahí ya existen el bucket y el vocabulario, y el pipeline puede estar desplegado
 Los nombres fijos de la plantilla (`eco-clip-slidesync`, `eco-clip-pipeline`, grupos de logs) chocan entre los dos: borrar ese stack antes de desplegar `EcoClipPipeline`.
 
 ```bash
-make diff PROFILE=equipo CTX="-c existingBucket=true -c manageVocabularies=false"
+make diff PROFILE=equipo CTX="-c manageVocabularies=false"
 ```
 
 Desplegar crea y cambia roles de IAM: pedir el visto bueno del equipo antes (CLAUDE.md). La política `eco-clip-bedrock-invoke-*` no se adjunta sola a ningún rol (por ejemplo, el de Amplify): eso se hace a mano.

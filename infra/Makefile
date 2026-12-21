@@ -2,7 +2,7 @@
 # Ejemplos:
 #   make diff PROFILE=eco-clip
 #   make deploy PROFILE=eco-clip CTX="-c budgetEmail=equipo@ejemplo.com"
-#   make deploy PROFILE=equipo CTX="-c existingBucket=true -c manageVocabularies=false"
+#   make deploy PROFILE=equipo CTX="-c manageVocabularies=false"
 
 PROFILE ?= default
 REGION  ?= us-east-1
