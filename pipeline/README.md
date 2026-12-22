@@ -31,7 +31,9 @@ s3://eco-clip-media-<cuenta>/
 Lo hace el stack de HyperFrames, que se despliega una vez por cuenta y región:
 
 ```bash
-npx hyperframes@<versión> lambda deploy --stack-name <stack-de-render> --region us-east-1 --video-arch x86_64
+# Requiere AWS CLI y SAM CLI. Los dos paquetes van en la misma versión.
+npx -p hyperframes@0.10.59 -p @hyperframes/aws-lambda@0.10.59 \
+  hyperframes lambda deploy --stack-name <stack-de-render> --region us-east-1 --video-arch x86_64
 ```
 
 A nuestro pipeline se le pasa solo el nombre de ese stack (parámetro `RenderStackName`): el ARN de la state machine y el bucket salen de sus exports. Mientras el pipeline los use, CloudFormation no deja borrar el stack de render.
