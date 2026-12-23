@@ -58,11 +58,11 @@ Ahí ya existen el bucket y el vocabulario, y el pipeline puede estar desplegado
 Los nombres fijos de la plantilla (`eco-clip-slidesync`, `eco-clip-pipeline`, grupos de logs) chocan entre los dos: borrar ese stack antes de desplegar `EcoClipPipeline`.
 
 ```bash
-make diff PROFILE=equipo CTX="-c manageVocabularies=false"
+make diff PROFILE=equipo CTX="-c manageVocabularies=false -c renderStackName=eco-clip-render"
 ```
 
 Desplegar crea y cambia roles de IAM: pedir el visto bueno del equipo antes (CLAUDE.md). La política `eco-clip-bedrock-invoke-*` no se adjunta sola a ningún rol (por ejemplo, el de Amplify): eso se hace a mano.
 
 ## Pendiente
 
-- Desplegar el stack de HyperFrames y pasar su nombre en `renderStackName` (ver `pipeline/README.md`, "Render de clips").
+- Desplegar el pipeline con `renderStackName` y correr una charla completa. El stack de HyperFrames ya está en la cuenta del equipo (`pipeline/README.md`, "Render de clips").

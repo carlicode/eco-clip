@@ -33,7 +33,7 @@ Lo hace el stack de HyperFrames, que se despliega una vez por cuenta y región:
 ```bash
 # Requiere AWS CLI y SAM CLI. Los dos paquetes van en la misma versión.
 npx -p hyperframes@0.10.59 -p @hyperframes/aws-lambda@0.10.59 \
-  hyperframes lambda deploy --stack-name <stack-de-render> --region us-east-1 --video-arch x86_64
+  hyperframes lambda deploy --stack-name <stack-de-render> --region us-east-1 --video-arch x86_64 --memory 2048
 ```
 
 A nuestro pipeline se le pasa solo el nombre de ese stack (parámetro `RenderStackName`): el ARN de la state machine y el bucket salen de sus exports. Mientras el pipeline los use, CloudFormation no deja borrar el stack de render.
@@ -48,6 +48,12 @@ A nuestro pipeline se le pasa solo el nombre de ese stack (parámetro `RenderSta
 Con CDK van por contexto (`infra/README.md`); con `deploy.sh`, `RENDER_STACK_NAME`.
 
 La Lambda de render tiene su propio `package.json` (`functions/render/`): el build baja el ffmpeg de Linux x86_64 y verifica su sha256.
+
+### Stack de la cuenta del equipo
+
+Desplegado por Fernando el 22-12-2026: `eco-clip-render`, en `us-east-1`. Ese es el valor de `renderStackName`.
+
+**Memoria:** la Lambda de HyperFrames quedó en 2.048 MB. La cuenta tiene un tope de 3.008 MB por función y la plantilla de HyperFrames solo acepta múltiplos de 1.024 desde 2.048, así que hoy no se puede subir: el siguiente valor es 3.072. Sin video de fondo el render usó 878 MB; con video, Carli midió 2.036 MB (`docs/medicion-render.md`, PR #7), al borde. Para usar video de fondo con margen hay que pedirle a AWS que suba el tope.
 
 ## Desplegar
 
