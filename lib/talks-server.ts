@@ -18,6 +18,8 @@ export async function getTalkFromS3(slug: string): Promise<Talk | null> {
     const code = e instanceof S3ServiceException ? e.$metadata.httpStatusCode : undefined;
     // 403 también: sin s3:ListBucket, S3 responde 403 a una clave que no existe.
     if (code === 404 || code === 403 || e instanceof SyntaxError) return null;
-    throw e;
+    // Cualquier otra falla (credenciales, red): 404 en vez de 500, y queda en los logs.
+    console.error("talks-server: no se pudo leer la charla", e);
+    return null;
   }
 }

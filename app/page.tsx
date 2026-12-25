@@ -141,7 +141,7 @@ export default function Home() {
         <ul className="services">
           <li><strong>AWS Amplify Gen 3:</strong> hosting de Next.js, integraciones con S3 y Bedrock.</li>
           <li><strong>Amazon S3:</strong> slides, audio, transcripciones, charlas y renders.</li>
-          <li><strong>AWS Step Functions:</strong> orquesta el pipeline con reintentos.</li>
+          <li><strong>AWS Step Functions:</strong> orquestará el pipeline con reintentos (en construcción).</li>
           <li><strong>Amazon Transcribe:</strong> palabras con su tiempo exacto.</li>
           <li><strong>Amazon Bedrock:</strong> slide-sync y guion con la Converse API, un modelo por tarea.</li>
           <li><strong>AWS Lambda + HyperFrames:</strong> render de los clips en paralelo.</li>
