@@ -24,7 +24,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer className="site-footer">
-          Proyecto para el AWS Amplify Competition · #personal-expression · Licencia MIT
+          Proyecto para el AWS Amplify Competition · #personal-expression · Licencia MIT ·{" "}
+          <Link href="/nueva">Carga del equipo</Link>
         </footer>
       </body>
     </html>
