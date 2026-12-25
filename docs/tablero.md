@@ -62,7 +62,7 @@ Orden: **#4 → #9 → #13 → #14**, en paralelo #10 y #2. Todo hacia `dev`.
 
 ## 4. Lo que exigen las reglas y cómo estamos
 
-Fuente: página oficial del concurso (leída el 25-12). Las bases completas (pestaña Rules) no se pudieron leer: confirmar los puntos marcados con ⚠️.
+Fuente: bases oficiales (pestaña Reglas, actualizadas el 9-12-2026), leídas el 25-12. Premortem con riesgos y plan revisado en `docs/premortem/`.
 
 ### Requisitos de la entrega
 
@@ -76,7 +76,7 @@ Fuente: página oficial del concurso (leída el 25-12). Las bases completas (pes
 | Artículo de 500+ palabras: qué es, por qué importa, momento "ajá", un consejo, qué aprendimos y **cuánto cuesta correrla** | 🔴 | S4. El costo sale de `/costs` y `docs/medicion-render.md` |
 | Etiqueta de categoría en Builder Center: **#personal-expression** | 🔴 | Al crear el proyecto en Builder Center |
 | App no publicada antes | ✅ | — |
-| Participantes de 18+ con perfil en builder.aws.com | ⚠️ | Cada uno confirma su perfil. **Revisar en las bases que Chile, Argentina y Bolivia puedan participar** |
+| Participantes de 18+ con perfil en builder.aws.com, de un país no excluido | 🟡 | Inscritos: **Fernando (Chile) y Carli (Bolivia)**, los dos habilitados. **Argentina está excluida**, así que Matías colabora sin inscribirse ni recibir parte del premio. Aclararlo en el README y preguntarlo a AWS (ver `docs/premortem/`) |
 
 ### Cómo se juzga (25 % cada criterio)
 
@@ -98,6 +98,7 @@ Fuente: página oficial del concurso (leída el 25-12). Las bases completas (pes
 | Semana del 25-01 | Gate 2: jurado elige 50 finalistas |
 | Semana del 01-02 | Los finalistas reciben comentarios y tienen **una semana para mejorar** (única ventana para tocar producción después del 13-01) |
 | Semana del 08-02 | Gate 3: 10 ganadores, 2 por categoría |
+| 12-02 | Termina el período de juicio (bases) |
 | Semana del 22-02 | Anuncio. **La app tiene que seguir viva hasta acá** |
 
 ## 5. Próximos pasos (en orden)

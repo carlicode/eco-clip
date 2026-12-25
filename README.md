@@ -6,6 +6,8 @@ Eco-clip convierte las slides y el audio (o un video largo) en clips verticales 
 
 Proyecto para el AWS Amplify Competition · categoría **#personal-expression** · licencia MIT.
 
+Equipo inscrito: Fernando (Chile) y Carli (Bolivia). Matías colabora sin participar del concurso. Detalle en [`docs/equipo.md`](docs/equipo.md).
+
 ## Qué lo hace distinto
 
 - **Slide-sync:** cada bullet aparece en el frame exacto en que se pronuncia. El modelo propone el mapa slide-palabra y el código lo valida; si falla, se reparte por tiempo.
