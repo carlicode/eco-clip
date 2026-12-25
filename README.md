@@ -51,7 +51,7 @@ Los precios de Claude son la tarifa de Anthropic; el de Ergo sale de la AWS Pric
 
 ## Costo por charla
 
-Una charla de 45 minutos (8 clips, reel, carrusel y mini-sitio) cuesta unos **0,96 USD** con Sonnet 5.5 + Haiku 5.5, **0,84 USD** solo con Ergo o **0,77 USD** solo con Nova 2 Lite: Transcribe 0,27, render 0,40, S3 0,02 y el resto Bedrock. 50 charlas al mes suman unos 48 USD. Detalle en `/costs`. La cuenta tiene un AWS Budget de 10 USD con alerta.
+Una charla de 45 minutos (8 clips, reel, carrusel y mini-sitio) cuesta unos **0,72 USD** con Sonnet 5.5 + Haiku 5.5, **0,61 USD** solo con Ergo o **0,53 USD** solo con Nova 2 Lite: Transcribe 0,27, render 0,16 (8 clips medidos en Lambda + reel estimado), S3 0,02 y el resto Bedrock. 50 charlas al mes suman unos 36 USD. Detalle en `/costs`. La cuenta tiene un AWS Budget de 10 USD con alerta.
 
 ## Reproducir
 
