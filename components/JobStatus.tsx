@@ -40,8 +40,8 @@ export default function JobStatus({ talkId }: { talkId: string }) {
       {!state && <p>Consultando…</p>}
       {state?.status === "QUEUED" && (
         <>
-          <p className="status-pill">En cola</p>
-          <p>El manifiesto está guardado. El pipeline todavía no informó un estado.</p>
+          <p className="status-pill">Recibida</p>
+          <p>Recibimos los archivos. El procesamiento empieza en unos minutos; puedes cerrar esta página y volver con este link.</p>
         </>
       )}
       {state?.status === "RUNNING" && (
