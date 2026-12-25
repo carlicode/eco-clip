@@ -3,6 +3,36 @@
 Diagnóstico del 14 de diciembre de 2026 (noche, hora de Chile). Cuenta AWS 730335553338, región us-east-1.
 Todas las consultas a AWS fueron de solo lectura. Nada se creó ni se modificó en la nube.
 
+## Actualización del 22-12-2026: stack de render y límites de Lambda
+
+Aprobado por Fernando. Desplegado desde su máquina con `hyperframes@0.10.59` y `@hyperframes/aws-lambda@0.10.59` (SAM CLI 1.175.0).
+
+| Componente | Estado | Evidencia |
+| --- | --- | --- |
+| Stack de HyperFrames `eco-clip-render` | DESPLEGADO Y VERIFICADO | `describe-stacks` → `CREATE_COMPLETE`. Comando: `hyperframes lambda deploy --stack-name eco-clip-render --region us-east-1 --video-arch x86_64 --memory 2048` |
+| Lambda `hyperframes-render` | DESPLEGADO Y VERIFICADO | 2.048 MB, x86_64, timeout de 900 s, sin concurrencia reservada |
+| State machine `hyperframes-render` | DESPLEGADO Y VERIFICADO | Render de prueba `SUCCEEDED` (abajo) |
+| Bucket `eco-clip-render-renderbucket-b0p6dvixp4az` | DESPLEGADO | Lo crea el stack con `Retain`: no se borra con `lambda destroy`. Guarda el MP4 de prueba |
+| Exports para el pipeline (PR #9) | DESPLEGADO Y VERIFICADO | `eco-clip-render-RenderStateMachineArn` y `eco-clip-render-RenderBucket`, los nombres que importa `pipeline/template.yaml` con `RenderStackName=eco-clip-render` |
+| Otros recursos del stack | DESPLEGADO | Roles `RenderFunctionRole` y `RenderStateMachineRole`, 3 alarmas de CloudWatch, grupo de logs de la state machine |
+| Concurrencia de Lambda de la cuenta | 1.000 (antes 10) | Cuota `L-B99A9384`. Pedida el 21-12 y aprobada por AWS el 22-12 (caso 179789882400927). `get-account-settings` → 1000 |
+| Memoria máxima por función | **3.008 MB** | El primer deploy con 10.240 MB (el valor por defecto) falló con `MemorySize ... less than or equal to 3008` y CloudFormation lo revirtió. Se borraron el stack fallido y su bucket vacío. El template solo acepta 2.048, 3.072…, así que el único valor posible es 2.048 |
+
+**Render de prueba (22-12):** el clip `c1` de `data/charla-agentcore.json` (39,4 s, sin video de fondo), generado con `render/build-clip-project.mjs` del PR #7.
+
+| Medida | Valor |
+| --- | --- |
+| Tiempo de la ejecución | 43 s |
+| Costo informado por el CLI | 0,0045 USD (en la cuenta de Carli: 0,0043) |
+| Salida | H.264, 1080×1920, 30 fps, 1.183 fotogramas, 39,4 s, 1,7 MB. Revisado un fotograma: marca, bullets y subtítulos correctos |
+| Trozos | 4 en paralelo, de 25 a 31 s facturados cada uno |
+| Memoria máxima usada | 878 de 2.048 MB |
+
+Pendiente:
+- Un clip **con** video de fondo. En la cuenta de Carli llegó a 2.036 de 2.048 MB, y para más memoria hay que pedir a AWS que suba el tope de 3.008 MB.
+- La llamada desde nuestra state machine (PR #9, depende del #4).
+- `aws-sam-cli-managed-default` ya estaba en `DELETE_FAILED` desde junio de 2026, porque su bucket no está vacío. Es de otro proyecto y no se tocó; SAM igual pudo usar su bucket.
+
 ## Actualización del 17-12-2026
 
 Hecho con la skill `aws-amplify` cargada, con aprobación del usuario para los cambios de IAM en `preview`:
@@ -35,7 +65,7 @@ Sigue pendiente: pipeline sin desplegar, bucket sin política que rechace HTTP, 
 **Ninguna pieza de cómputo.** Fuera de Amplify Hosting solo existen recursos de apoyo creados a mano para las pruebas del día 1:
 el bucket `eco-clip-media-730335553338`, el vocabulario de Transcribe `eco-clip-agentcore-es` y 3 trabajos de Transcribe ya terminados.
 El pipeline (Step Functions, Lambda de slide-sync y regla de EventBridge) está escrito en `pipeline/`, pero **nunca se desplegó**.
-El render de video con HyperFrames en Lambda no existe: los 3 clips de la demo salieron de un prototipo local con FFmpeg.
+El render de video con HyperFrames en Lambda está desplegado desde el 22-12 (stack `eco-clip-render`, ver la actualización de ese día), pero el pipeline todavía no lo llama. Los 3 clips de la demo salieron de un prototipo local con FFmpeg.
 
 ## Inventario por componente
 
