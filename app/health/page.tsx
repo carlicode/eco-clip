@@ -23,7 +23,7 @@ export default function Health() {
         </tbody>
       </table>
       <p className="note">
-        JSON en <a href="/api/health">/api/health</a>. Con <code>?deep=1</code> hace una llamada mínima a cada modelo.
+        JSON en <a href="/api/health">/api/health</a>. Con <code>?deep=1</code> y el header <code>x-health-key</code> hace una llamada mínima a cada modelo (solo para el equipo: tiene costo).
       </p>
     </section>
   );
