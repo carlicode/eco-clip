@@ -44,6 +44,7 @@ El agente cargó la skill con `Skill(aws-amplify)` antes de tocar nada y siguió
 | 25-12-2026 | Conectar el repo de GitHub (producción sigue a `main`, preview despliega cada PR) | `aws amplifygen3 app edit --git https://github.com/fernandosilvot/eco-clip --git-branch main` y `aws amplifygen3 env edit --env preview --deploy-on-pull-request enable --deploy-on-push disable --auto-promote disable` | — |
 | 25-12-2026 | Integraciones S3 y Bedrock, variables y secreto en producción | `aws amplifygen3 integration connect s3 ... -e production`, `integration connect bedrock --name writer -e production`, `var set ... -e production` | — |
 | 25-12-2026 | **Primer deploy de producción** (merge de `dev` a `main`) | Deploy `ywjisg58wg`, https://eco-clip.amplify.app. Evidencia: [`docs/evidencia/deploy-produccion-20261225.txt`](evidencia/deploy-produccion-20261225.txt) | `a26eaea` |
+| 26-12-2026 | Slide-sync pasa a Ergo (decisión del equipo, PR #2) en preview y producción | `aws amplifygen3 var set BEDROCK_MODEL_ID_SLIDESYNC us.amazon.ergo-1.0 -e preview` y `-e production`. Se aplica en el próximo deploy de cada entorno | `ff76152` |
 
 ## Uso en la cuenta del equipo (17-12-2026)
 
