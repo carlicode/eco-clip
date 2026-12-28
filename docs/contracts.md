@@ -65,6 +65,18 @@ Si el manifiesto no cumple, la state machine termina en `ManifiestoInvalido` sin
 `scenario`: `"separado"` (presentador y slides en archivos distintos) o `"slides-visibles"` (el presentador aparece con las slides detrás).
 Mientras no se acuerde, `audioKey` sigue siendo obligatorio y alcanza para el pipeline actual.
 
+**Campos PROPUESTOS que ya escribe la pantalla de carga** (`/nueva`, validados por `validateManifest` en `lib/manifest.ts`). El pipeline actual los ignora:
+
+```json
+{
+  "slidesPdfKey": "raw/<talkId>/slides.pdf",
+  "speakers": [{ "name": "Ana", "handle": "@ana", "imageKey": "raw/<talkId>/ana.png" }],
+  "outro": { "text": "Sígueme para la próxima", "seconds": 4 }
+}
+```
+
+Reglas: hasta 3 `speakers` con `name` no vacío (`speaker` = sus nombres unidos), fotos PNG/JPG/WebP en `raw/<talkId>/`, `outro.seconds` entre 0 (excluido) y 30. Los ids de la carga son `s1`, `s1b1`, `s1b2`… El manifiesto se escribe con `If-None-Match: *`: un segundo envío no vuelve a iniciar el pipeline.
+
 ## 3. Estado del trabajo (VIGENTE)
 
 `talks/<talkId>.status.json`:
@@ -102,7 +114,8 @@ Tipo: `Talk` en `lib/demo.ts`. Ejemplo real: `data/charla-agentcore.json`. Es lo
 
 Garantías que da el productor (`buildTalk` + `lib/slidesync.ts`):
 - `cues` tiene un elemento por bullet, en orden, con `wordIndex` dentro de `words` y `at` monótono no decreciente.
-- Si la propuesta del modelo no pasa `validate()`, todos los cues son `source: "fallback"` y `meta.slidesync.validationErrors` explica por qué.
+- Si la propuesta del modelo pasa `validate()`, todos los cues son `source: "model"`. Si no, **solo los bullets malos** pasan a `source: "fallback"` (reparto proporcional entre sus vecinos válidos) y el resto se respeta; `meta.slidesync.validationErrors` lista cada problema. Sin ningún bullet válido, o sin respuesta del modelo, todos son `fallback`.
+- `meta.slidesync.source` es `"model"` si al menos un cue lo ubicó el modelo y `"fallback"` si ninguno. *(Cambio del 15-12-2026: antes bastaba un error para que todo fuera `fallback`.)*
 - `clips` dura entre 8 y 90 s.
 
 ## 5. Slide-sync (VIGENTE)
@@ -111,7 +124,8 @@ Funciones en `lib/slidesync.ts`: `wordsFromTranscribe`, `validate`, `resolveCues
 
 - Entrada al modelo: bullets en orden y palabras numeradas (`buildPrompt` en `pipeline/src/talk-builder.ts`).
 - Respuesta esperada: arreglo JSON de `{ slideId, bulletId, wordIndexStart, wordIndexEnd }`.
-- `validate()` rechaza: bullets faltantes o de más, índices fuera de rango, `wordIndexStart` que no crece.
+- `validate()` rechaza: bullets faltantes o de más, índices fuera de rango, `wordIndexStart` que no crece. `resolveCues()` lo usa como camino rápido; si falla, `repair()` conserva por bullet lo que está bien (índice entero, en rango y dentro de la subsecuencia en orden más larga) y reparte el resto.
+- Llamada a Bedrock: `inferenceConfigFor(modelId, maxTokens)` de `lib/models.ts`. Los modelos que razonan (Ergo, Claude 5.5, GPT-5.5) rechazan `temperature` y necesitan un techo de salida alto (`REASONING_MAX_TOKENS`).
 - Modelo: siempre con `modelFor("slidesync")` de `lib/models.ts`. Nunca un ID escrito a mano.
 - Para leer el texto de la respuesta: `textFrom()` de `lib/bedrock.ts` (los modelos que razonan no lo ponen en `content[0]`).
 

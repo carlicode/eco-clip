@@ -74,7 +74,9 @@ class PipelineStack(Stack):
 
         for dist in LAMBDA_DIST.values():
             if not (dist / "index.mjs").exists():
-                raise SystemExit(f"Falta {dist}/index.mjs: correr `make build` (npm run build:pipeline) antes de synth.")
+                raise SystemExit(
+                    f"Falta {dist}/index.mjs: correr `npm run build:pipeline` en la raíz del repo antes de synth."
+                )
 
         template = cfn_inc.CfnInclude(
             self,

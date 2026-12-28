@@ -1,0 +1,11 @@
+# Despliegue del pipeline con CDK (cuenta A 730335553338, us-east-1), 26-12-2026
+Comando (desde infra/): npx cdk deploy --all --require-approval never -c "manageVocabularies=false" -c "renderStackName=eco-clip-render"
+Commit de dev: fe27bf8
+✅  EcoClipStorage
+EcoClipStorage.BucketName = eco-clip-media-730335553338
+✅  EcoClipPipeline
+EcoClipPipeline.BedrockInvokePolicyArn = arn:aws:iam::730335553338:policy/eco-clip-bedrock-invoke-us-east-1
+EcoClipPipeline.SlideSyncAsset = s3://cdk-hnb659fds-assets-730335553338-us-east-1/22762bea3e2e6408fa4e0d974daec47ab412862d091ad1d1df62dd86c94d76d8.zip
+EcoClipPipeline.SlideSyncFunctionName = eco-clip-slidesync
+EcoClipPipeline.StateMachineArn = arn:aws:states:us-east-1:730335553338:stateMachine:eco-clip-pipeline
+Verificación: bucket con EventBridge activo, lifecycle (5 reglas) y CORS intactos; regla eco-clip-manifest-uploaded ENABLED (jobs/*/manifest.json); slide-sync nodejs24.x 512 MB 300 s MODEL_ID=us.amazon.ergo-1.0; render 2048 MB; state machine ACTIVE STANDARD. Budget no creado (falta budgetEmail).
