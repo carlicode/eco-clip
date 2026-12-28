@@ -21,11 +21,12 @@ import {
   cutArgs,
   envelopeFrom,
   faceArgs,
+  findClip,
+  frameArgs,
   hasSlideImages,
   pcmArgs,
   renderInput,
   slidesInClip,
-  stillArgs,
   withRenders,
   type ClipAssets,
   type ClipSource,
@@ -112,6 +113,21 @@ async function ffmpeg(args: string[], inputs: Record<string, string> = {}) {
   }
 }
 
+/** Orientación con que se ve el video. La da un fotograma ya decodificado: los celulares guardan el giro aparte. */
+async function isPortrait(bucket: string, key: string, at: number): Promise<boolean> {
+  if (!key.startsWith("raw/")) throw new Error("las fuentes tienen que estar en raw/");
+  const video = await getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 900 });
+  const work = await mkdtemp(join(tmpdir(), "frame-"));
+  try {
+    const frame = join(work, "frame.png");
+    await ffmpeg(frameArgs(video, frame, at), { video });
+    const png = await readFile(frame); // ancho y alto están en la cabecera del PNG
+    return png.readUInt32BE(20) > png.readUInt32BE(16);
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+}
+
 const IMAGE = /\.(png|jpe?g|webp)$/i;
 
 /** Las imágenes viajan dentro del proyecto: devuelve la ruta local según la extensión de la clave. */
@@ -127,11 +143,15 @@ async function prepare(event: PrepareEvent) {
   const settings = settingsFromEnv();
 
   const talk = await getTalk(bucket, talkId);
-  // Con las diapositivas en imagen, el video de fondo sobra y el render es más liviano.
+  const clip = findClip(talk, clipId);
   const withImages = hasSlideImages(talk, clipId);
-  const videoKey = withImages ? undefined : event.videoKey;
+  const portrait = event.videoKey ? await isPortrait(bucket, event.videoKey, clip.start) : false;
+  // Un video horizontal muestra las slides: si ya están en imagen, sobra y el render es más liviano.
+  // Uno vertical muestra a quien habla, así que se usa siempre.
+  const videoKey = withImages && !portrait ? undefined : event.videoKey;
   const slides = withImages ? slidesInClip(talk, clipId).map((s) => ({ id: s.id, key: s.imageKey!, file: imageFile(s.imageKey!, `slide-${s.id}`) })) : [];
-  const faces = (talk.speakers ?? []).map((s, i) => {
+  // Con video vertical la persona ya se ve: no se recortan caras.
+  const faces = (portrait ? [] : (talk.speakers ?? [])).map((s, i) => {
     if (s.videoKey) return { kind: "video" as const, key: s.videoKey, crop: s.crop, file: `assets/cara-${i}.mp4`, still: `assets/cara-${i}.png` };
     if (s.imageKey) return { kind: "image" as const, key: s.imageKey, file: imageFile(s.imageKey, `cara-${i}`) };
     return undefined;
@@ -140,7 +160,7 @@ async function prepare(event: PrepareEvent) {
   const sourceKeys = [audioKey, ...(videoKey ? [videoKey] : []), ...slides.map((s) => s.key), ...faces.flatMap((f) => (f ? [f.key] : []))];
   if (!sourceKeys.every((key) => key.startsWith("raw/"))) throw new Error("las fuentes tienen que estar en raw/");
   const source: ClipSource = videoKey
-    ? { kind: "video", file: "assets/fuente.mp4" }
+    ? { kind: "video", file: "assets/fuente.mp4", portrait }
     : { kind: "audio", file: "assets/fuente.m4a" };
   const gsapFile = "assets/gsap.min.js";
   const assets: ClipAssets = {
@@ -150,7 +170,6 @@ async function prepare(event: PrepareEvent) {
   };
   // Sin el volumen de la voz: se mide después de recortar y depende solo de las fuentes, que ya entran en la huella.
   const { html, durationS } = buildClipHtml(talk, clipId, settings, source, gsapFile, assets);
-  const clip = talk.clips.find((c) => c.id === clipId)!;
 
   // Mismo contenido, misma fuente y misma configuración: el MP4 publicado sirve y no se vuelve a renderizar.
   const etags = await Promise.all(sourceKeys.map((key) => sourceETag(bucket, key)));
@@ -181,7 +200,7 @@ async function prepare(event: PrepareEvent) {
       if (f?.kind !== "video") continue;
       const cara = await sign(f.key);
       await ffmpeg(faceArgs(cara, join(project, f.file), clip, settings.fps, f.crop), { cara });
-      await ffmpeg(stillArgs(join(project, f.file), join(project, f.still)));
+      await ffmpeg(frameArgs(join(project, f.file), join(project, f.still), 1));
     }
     if (assets.chime) await ffmpeg(chimeArgs(join(project, assets.chime)));
     if (faces.length) {

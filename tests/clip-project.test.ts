@@ -136,3 +136,22 @@ test("solo los clips renderizados quedan con su MP4", () => {
   assert.equal(out.clips[0].fileKey, "renders/t/c1.mp4");
   assert.equal(out.clips[1].fileKey, undefined);
 });
+
+test("un video vertical va a pantalla completa, y con diapositiva queda debajo de ella", () => {
+  const vertical = { ...video, portrait: true };
+  const t: RenderTalk = { ...talk, speakers: [{ name: "Ana", handle: "ana" }], outro: { text: "Sígueme" } };
+  const { html } = build(t, "c1", vertical);
+  assert.match(html, /<video id="fuente" class="clip full"/);
+  assert.doesNotMatch(html, /class="clip frame"|class="clip face/);
+  assert.match(html, />@ana</); // el usuario sale en el cierre, con @ aunque venga sin él
+
+  const slides = talk.slides.map((s) => ({ ...s, imageKey: `raw/x/${s.id}.png` }));
+  const files = Object.fromEntries(slides.map((s) => [s.id, `assets/slide-${s.id}.png`]));
+  const split = buildClipHtml({ ...t, slides }, "c1", settings, vertical, "assets/gsap.min.js", { slides: files }).html;
+  assert.match(split, /<video id="fuente" class="clip half"/);
+  assert.match(split, /assets\/slide-/);
+  const rows = new Set([...split.matchAll(/class="clip card" style="top:([\d.]+)px/g)].map((m) => m[1]));
+  assert.equal(rows.size, 1); // un bullet a la vez
+
+  assert.match(build(t).html, /class="clip frame"/); // el horizontal sigue igual
+});

@@ -14,6 +14,7 @@ export interface RenderSettings {
 export interface ClipSource {
   kind: "video" | "audio";
   file: string; // ruta dentro del proyecto, ya recortada al tramo del clip
+  portrait?: boolean; // video más alto que ancho: muestra a quien habla y va a pantalla completa
 }
 
 /** Quien habla. Sin foto ni video se muestran sus iniciales. */
@@ -76,6 +77,7 @@ const FACE_PX = 240;
 
 // Medidas de la plantilla, pensadas sobre un lienzo de 1080 de ancho. El resto escala.
 const DESIGN_WIDTH = 1080;
+const DESIGN_HEIGHT = 1920;
 
 const round = (n: number) => +n.toFixed(3);
 
@@ -93,7 +95,7 @@ function font(value: unknown, field: string): string {
   throw new Error(`brand.fonts.${field} no es una lista de fuentes válida`);
 }
 
-function findClip(talk: RenderTalk, clipId: string) {
+export function findClip(talk: RenderTalk, clipId: string) {
   const clip = talk.clips.find((c) => c.id === clipId);
   if (!clip) throw new Error(`la charla no tiene el clip ${clipId}`);
   return clip;
@@ -113,7 +115,7 @@ export function slidesInClip(talk: RenderTalk, clipId: string) {
     .filter((s) => s.end > s.start);
 }
 
-/** Con imagen para todas las diapositivas del clip, el video de fondo no hace falta. */
+/** Si hay imagen para todas las diapositivas que se ven en el clip. */
 export function hasSlideImages(talk: RenderTalk, clipId: string): boolean {
   const slides = slidesInClip(talk, clipId);
   return slides.length > 0 && slides.every((s) => s.imageKey);
@@ -151,11 +153,18 @@ export function buildClipHtml(
   if (speakers.length > MAX_SPEAKERS) throw new Error(`el clip admite hasta ${MAX_SPEAKERS} ponentes`);
 
   // Al centro va la diapositiva entera y quieta. Sin imagen, el video entero; sin video, nada.
+  // Con video vertical la persona ya se ve: va a pantalla completa, o debajo de la diapositiva si hay imagen.
   const slides = slidesInClip(talk, clipId).filter((s) => assets.slides?.[s.id]);
-  const hasFrame = slides.length > 0 || source.kind === "video";
-  const top = speakers.length ? 270 : 165; // sin caras, todo sube
-  const frameTop = top + 208;
-  const cardsTop = hasFrame ? frameTop + 602 : frameTop;
+  const portrait = source.kind === "video" && Boolean(source.portrait);
+  const split = portrait && slides.length > 0;
+  const hasFrame = slides.length > 0 || (source.kind === "video" && !portrait);
+  const chips = speakers.length > 0 && !portrait;
+  const top = chips ? 270 : 165; // sin caras, todo sube
+  const hookLines = portrait ? 2 : 3;
+  const frameTop = top + (portrait ? 145 : 208);
+  const cardsTop = hasFrame ? frameTop + (split ? 583 : 602) : frameTop;
+  const cardsPerPage = split ? 1 : CARDS_PER_PAGE; // la diapositiva ya muestra los bullets: solo va el actual
+  const splitTop = cardsTop + CARD_ROW;
 
   // Subtítulos: grupos de palabras con el tiempo real de cada una.
   const words = talk.words.filter((w) => w.start >= clip.start && w.end <= clip.end);
@@ -173,12 +182,13 @@ export function buildClipHtml(
   // Slide-sync: cada bullet entra en su palabra. Si no entran todos, empieza una página nueva.
   const cues = talk.cues.filter((c) => c.at >= clip.start && c.at < clip.end);
   const cards = cues.map((c, i) => {
-    const nextPage = cues[(Math.floor(i / CARDS_PER_PAGE) + 1) * CARDS_PER_PAGE];
-    return { start: at(c.at), end: nextPage ? at(nextPage.at) : dur, row: i % CARDS_PER_PAGE, text: c.text };
+    const nextPage = cues[(Math.floor(i / cardsPerPage) + 1) * cardsPerPage];
+    return { start: at(c.at), end: nextPage ? at(nextPage.at) : dur, row: i % cardsPerPage, text: c.text };
   });
 
   // Quién habla. Con un solo ponente es siempre esa persona; con varios y sin voces, no se destaca a nadie.
   const active = speakers.map((_, i): Array<[number, number]> => {
+    if (!chips) return [];
     if (!talk.voices) return speakers.length === 1 ? [[0, dur]] : [];
     return talk.voices
       .filter((v) => v.speaker === i && v.end > clip.start && v.start < clip.end)
@@ -188,9 +198,10 @@ export function buildClipHtml(
 
   const media =
     source.kind === "video"
-      ? `<video id="fuente" class="clip frame" src="${esc(source.file)}" ${timing(0, dur, 0)} data-has-audio="true" playsinline></video>`
+      ? `<video id="fuente" class="clip ${split ? "half" : portrait ? "full" : "frame"}" src="${esc(source.file)}" ${timing(0, dur, 0)} data-has-audio="true" playsinline></video>${portrait ? `\n  <div id="shade" class="clip shade" ${timing(0, dur, 1)}></div>` : ""}`
       : `<audio id="fuente" src="${esc(source.file)}" ${timing(0, dur, 0)}></audio>`;
 
+  const byline = talk.speaker || speakers.map((s) => s.name).join(" · ");
   const slot = 960 / Math.max(2, speakers.length);
   const face = (i: number, attrs: string, cls: string) => {
     const f = assets.faces?.[i];
@@ -198,7 +209,7 @@ export function buildClipHtml(
     if (f) return `<img ${attrs} class="${cls}" src="${esc(f.file)}" alt="">`;
     return `<div ${attrs} class="${cls} ini">${esc(initials(speakers[i].name))}</div>`;
   };
-  const people = speakers.map((sp, i) => {
+  const people = (chips ? speakers : []).map((sp, i) => {
     const left = 60 + i * slot;
     return `<div id="ring-${i}" class="clip ring" style="left:${px(left - 6)}" ${timing(0, dur, 20 + i)}></div>
   ${face(i, `id="face-${i}" style="left:${px(left)}" ${timing(0, dur, 24 + i)}`, "clip face")}
@@ -213,7 +224,7 @@ export function buildClipHtml(
       .map((sp, i) => {
         const f = assets.faces?.[i];
         const pic = f ? `<img class="o-pic" src="${esc(f.kind === "video" ? f.still : f.file)}" alt="">` : `<div class="o-pic ini">${esc(initials(sp.name))}</div>`;
-        return `<div class="o-sp">${pic}<b>${esc(sp.name)}</b>${sp.handle ? `<em>${esc(sp.handle)}</em>` : ""}</div>`;
+        return `<div class="o-sp">${pic}<b>${esc(sp.name)}</b>${sp.handle ? `<em>${esc(sp.handle.startsWith("@") ? sp.handle : `@${sp.handle}`)}</em>` : ""}</div>`;
       })
       .join("")}</div>
   </div>${assets.chime ? `\n  <audio id="o-chime" src="${esc(assets.chime)}" ${timing(dur, Math.min(total, dur + CHIME_S), 41)}></audio>` : ""}`
@@ -226,14 +237,18 @@ export function buildClipHtml(
   html,body{margin:0;background:${bg}}
   #root{position:relative;width:${settings.width}px;height:${settings.height}px;overflow:hidden;background:${bg};font-family:${body};color:${fg}}
   .frame{position:absolute;left:${px(40)};top:${px(frameTop)};width:${px(1000)};height:${px(563)};box-sizing:border-box;object-fit:contain;background:${bg};border-radius:${px(20)};border:${px(3)} solid ${accent};box-shadow:0 ${px(24)} ${px(60)} rgba(0,0,0,.55)}
+  .full{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+  .half{position:absolute;left:0;top:${px(splitTop)};width:100%;height:${px(DESIGN_HEIGHT - splitTop)};object-fit:cover;object-position:50% 30%}
+  .shade{position:absolute;left:0;right:0;bottom:0;top:${split ? px(splitTop) : 0};background:linear-gradient(180deg,${split ? "rgba(0,0,0,0) 0%" : "rgba(0,0,0,.7) 0%"},rgba(0,0,0,.1) 40%,rgba(0,0,0,.75) 100%)}
   .brand{position:absolute;left:${px(60)};right:${px(60)};top:${px(60)};font:700 ${px(30)} ${heading};letter-spacing:.06em;color:${accent};text-transform:uppercase}
   .by{position:absolute;left:${px(60)};right:${px(60)};top:${px(106)};font:600 ${px(30)} ${body};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hook{position:absolute;left:${px(60)};right:${px(60)};top:${px(top)};font:800 ${px(56)}/1.12 ${heading}}
   .hook span,.o-text span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-  .card{position:absolute;left:${px(60)};right:${px(60)};padding:${px(16)} ${px(30)};border-radius:${px(radius * 2)};background:rgba(128,128,128,.16);border-left:${px(10)} solid ${accent};font:700 ${px(38)}/1.2 ${heading}}
+  .hook span{-webkit-line-clamp:${hookLines}}
+  .card{position:absolute;left:${px(60)};right:${px(60)};padding:${px(16)} ${px(30)};border-radius:${px(radius * 2)};background:${portrait && !split ? bg : "rgba(128,128,128,.16)"};border-left:${px(10)} solid ${accent};font:700 ${px(38)}/1.2 ${heading}}
   .card span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .cap{position:absolute;left:${px(60)};right:${px(60)};bottom:${px(230)};text-align:center;font:800 ${px(68)}/1.15 ${heading};color:${fg}}
-  .face,.ring{position:absolute;box-sizing:border-box;border-radius:50%}
+  .cap{position:absolute;left:${px(60)};right:${px(60)};bottom:${px(230)};text-align:center;font:800 ${px(68)}/1.15 ${heading};color:${portrait ? `#fff;text-shadow:0 ${px(4)} ${px(18)} rgba(0,0,0,.8)` : fg}}
+${portrait && !split ? `  .by,.hook{color:#fff}\n` : ""}  .face,.ring{position:absolute;box-sizing:border-box;border-radius:50%}
   .face{top:${px(120)};width:${px(120)};height:${px(120)};object-fit:cover}
   .ini{display:flex;align-items:center;justify-content:center;font:800 ${px(44)} ${heading};background:${accent};color:${bg}}
   .ring{top:${px(114)};width:${px(132)};height:${px(132)};border:${px(5)} solid ${accent};opacity:0}
@@ -256,7 +271,7 @@ export function buildClipHtml(
   ${media}
   ${slides.map((s, i) => `<img id="slide-${i}" class="clip frame" src="${esc(assets.slides![s.id])}" alt="" ${timing(at(s.start), at(s.end), 3)}>`).join("\n  ")}
   <div id="brand" class="clip brand" ${timing(0, dur, 4)}>${esc(brand.name)}</div>
-  ${people.length ? people.join("\n  ") : talk.speaker ? `<div id="by" class="clip by" ${timing(0, dur, 6)}>${esc(talk.speaker)}</div>` : ""}
+  ${people.length ? people.join("\n  ") : byline ? `<div id="by" class="clip by" ${timing(0, dur, 6)}>${esc(byline)}</div>` : ""}
   <div id="hook" class="clip hook" ${timing(0, dur, 5)}><span>${esc(clip.hook)}</span></div>
   ${cards.map((c, i) => `<div id="card-${i}" class="clip card" style="top:${px(cardsTop + c.row * CARD_ROW)}" ${timing(c.start, c.end, 10 + c.row)}><span>${esc(c.text)}</span></div>`).join("\n  ")}
   ${captions.map((c, i) => `<div id="cap-${i}" class="clip cap" ${timing(c.start, c.end, 2)}>${esc(c.text)}</div>`).join("\n  ")}
@@ -369,9 +384,9 @@ export function renderInput(bucket: string, prefix: string, settings: RenderSett
   };
 }
 
-/** Un fotograma de la cara ya recortada. */
-export const stillArgs = (input: string, output: string): string[] =>
-  ["-nostdin", "-loglevel", "error", "-y", "-ss", "1", "-i", input, "-frames:v", "1", output];
+/** Un fotograma, tal como se ve al reproducir el video. */
+export const frameArgs = (input: string, output: string, at: number): string[] =>
+  ["-nostdin", "-loglevel", "error", "-y", "-ss", String(at), "-i", input, "-frames:v", "1", output];
 
 /** Los clips renderizados quedan con la clave de su MP4; el resto sigue como estaba. */
 export function withRenders<T extends { clips: Array<{ id: string; fileKey?: string }> }>(
